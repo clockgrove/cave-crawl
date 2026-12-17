@@ -1,0 +1,10 @@
+# REUSE 3.3 licence metadata (https://reuse.software/spec-3.3/), checked by the REUSE lint in
+# .github/workflows/ci.yml.
+version = 1
+
+# Everything here is the cave crawl's own work, MIT, unless an annotation below says otherwise.
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Clockgrove"
+SPDX-License-Identifier = "MIT"
