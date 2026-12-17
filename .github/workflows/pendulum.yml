@@ -1,7 +1,7 @@
 # Pendulum: unattended Objectives. Written by `/pendulum setup`; edit the env block, not the jobs.
 # Triggers: cron, manual (one issue), a new pendulum:objective label or its removal, the review job's own last step,
-# pull_request when the Pendulum App labels a PR pendulum:review, and a review submitted on a Pendulum PR. Never from a fork: the Objective text (a writer) and the label (a
-# maintainer) are the only inputs. PENDULUM_AUTO_MERGE (below) decides the merge: true merges the reviewed head
+# pull_request when the Pendulum App labels a PR pendulum:review, and a review submitted on a Pendulum PR.
+# Never from a fork: the Objective text (a writer) and the label (a maintainer) are the only inputs. PENDULUM_AUTO_MERGE (below) decides the merge: true merges the reviewed head
 # with no human read, gated by your CI workflow's checks on that exact head (and the merge queue's commit), the
 # comment-only reviewer pass and the queue's own re-run; false leaves a ready-for-review PR.
 name: pendulum
@@ -36,6 +36,7 @@ env:
   PENDULUM_MODEL: claude-opus-5-5
   PENDULUM_SUBAGENT_MODEL: claude-opus-5-5
   PENDULUM_REVIEWER_MODEL: ""
+  PENDULUM_REVIEWER_HARNESS: "" # the reviewer's harness; empty: PENDULUM_HARNESS with a reviewer model or effort set, else codex on a ChatGPT login (local mode; never an API key), else PENDULUM_HARNESS
   PENDULUM_CREDENTIAL: plan # api; plan only for your own repository
   PENDULUM_MAX_CONCURRENT: 8 # the machine budget, not a process rule (owner, 2026-12-02)
   PENDULUM_DAILY_USD: 500
@@ -54,6 +55,7 @@ env:
   PENDULUM_CI_CHECKS: ci
   PENDULUM_NODE_VERSION: 24.21.0 # the Node.js your CI uses
   PENDULUM_TIME_ZONE: "" # the IANA zone visible times are written in (America/Los_Angeles); empty: the machine's own in local mode, UTC on Actions and in the cloud sandbox
+  PENDULUM_PROJECT: PVT_kwDOEvXlbc4BwQQ- # the Pendulum board's node id (setup records it with the board)
   PENDULUM_REVIEW_POLICY: safety-only # one review round and one answer round; the reviewer raises only security, data-safety and state-safety findings and unmet acceptance entries, and every finding raised is settled on its PR
 permissions: # the job token reads code and Actions; every write goes through the App's token
   contents: read
@@ -130,8 +132,8 @@ jobs:
     # account's concurrent-job slots while it sleeps. Cost: a public repository pays nothing and sleeps to every wait
     # (a deadline past 350 minutes in hops, each a plain tick that arms the rest). A private one pays about $0.36 a
     # sleeper-hour (a 2-core Linux runner at $0.006 a minute), so it sleeps only to the short waits (a quota retry, a
-    # failed start's retry, a retry, a grace's end: minutes each); a lease end and the day's turn wait for events and
-    # the cron.
+    # failed start's retry, a retry, a grace's end: minutes each; GitHub's rate limit's reset: within its hour); a lease
+    # end and the day's turn wait for events and the cron.
     name: wake (${{ needs.dispatch.outputs.wake_kind }} ${{ needs.dispatch.outputs.wake_at }})
     needs: dispatch
     if: needs.dispatch.outputs.wake_at != ''
@@ -156,7 +158,12 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 300
     strategy: { fail-fast: false, matrix: { issue: "${{ fromJSON(needs.dispatch.outputs.issues) }}" } } # the dispatcher picks at most max_concurrent less the ones running, a repository variable's included
-    permissions: { contents: read, issues: write, actions: write } # actions: write for the tick at the end, triage's rerun of failed CI jobs and cross-OS CI's dispatch
+    permissions: { contents: read, issues: write, actions: write } # actions: write for the tick at the end, triage's rerun of failed CI jobs and the dispatch of cross-OS CI and path checks
+    # The store's save below: GitHub gives a run of a low-trust event on the default branch (issues, workflow_run: most of
+    # this job's starts) a read-only cache unless the job declares write. Only Pendulum's runner-side steps hold the cache
+    # token, never the agent, and Pendulum keeps a store only from a fetch-only install of the default branch's lockfiles
+    # on a fresh branch made from it, before any harness ran.
+    cache-mode: write
     concurrency: { group: "pendulum-pendulum/${{ matrix.issue }}", cancel-in-progress: false } # one job per Objective, with its review job (which merges): a repeat waits, siblings keep running
     steps:
       - uses: clockgrove/pendulum@9c38c1c073adf4f2a0636b217168aed9981f50e0 # v0.10.120
@@ -183,6 +190,7 @@ jobs:
           codex_vercel_gateway_key: ${{ secrets.PENDULUM_CODEX_VERCEL_GATEWAY_KEY }} # Codex through the Vercel AI Gateway; wins over CODEX_API_KEY when set
           copilot_github_token: ${{ secrets.COPILOT_GITHUB_TOKEN }} # Copilot; a token with only the Copilot Requests permission (required)
           vercel_ai_gateway_key: ${{ secrets.PENDULUM_VERCEL_AI_GATEWAY_KEY }} # optional: the Vercel AI Gateway's decision models answer red-check triage, the drift advisory, the answer gate, the rebase check, the answer check, the fix-progress check and the edit check; empty, the stage's own harness answers them (decision_route)
+          openrouter_api_key: ${{ secrets.PENDULUM_OPENROUTER_API_KEY }} # optional: OpenRouter's decision models instead, when vercel_ai_gateway_key is empty
           worker_secret_values: ${{ secrets.PENDULUM_WORKER_SECRET_VALUES }} # optional, with PENDULUM_WORKER_SECRETS in the env block: SOURCE=value lines for the worker's shell only; a dedicated key with a gateway-side budget
           # anthropic_oidc_exchange_url: ${{ vars.ANTHROPIC_OIDC_EXCHANGE_URL }} # Claude federation (with id-token: write above)
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }} # credential: plan only; your own repository only
@@ -190,7 +198,7 @@ jobs:
         if: always()
         with: { name: "pendulum-usage-${{ matrix.issue }}", path: "${{ steps.f.outputs.usage_dir }}", retention-days: 90 }
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: always() && steps.store.outputs.cache-hit != 'true' # Pendulum copied the store here after its own install, before any harness ran; none when nothing was installed
+        if: always() && steps.store.outputs.cache-hit != 'true' && steps.f.outputs.store_kept == 'true' # only a store this job kept: Pendulum copied it here after a clean fetch-only install, before any harness ran
         with: { path: "${{ runner.temp }}/pendulum-store", key: "${{ steps.store.outputs.cache-primary-key }}" }
       - name: Dispatch tick (this worker finished; a conflicting PR fires no review job)
         if: always()
@@ -203,13 +211,13 @@ jobs:
       ((github.event.action == 'labeled' && github.event.label.name == 'pendulum:review') || (github.event.action == 'ready_for_review' && github.event.sender.type != 'Bot'))
     runs-on: ubuntu-26.04
     timeout-minutes: 300
-    permissions: { contents: read, issues: write, actions: write } # actions: write here, for the tick below and triage's rerun of failed CI jobs
+    permissions: { contents: read, issues: write, actions: write } # actions: write here, for the tick below, triage's rerun of failed CI jobs and path checks' dispatch
     concurrency: { group: "pendulum-${{ github.head_ref }}", cancel-in-progress: false } # the Objective's one group, with its work job (pendulum/<issue>)
     steps:
       - uses: clockgrove/pendulum@9c38c1c073adf4f2a0636b217168aed9981f50e0 # v0.10.120
         id: account # several accounts (PENDULUM_ACCOUNTS): the one this stage runs on, so the step below gets only its secrets
         if: env.PENDULUM_ACCOUNTS != ''
-        with: { mode: account, rendered_accounts: "", harness: "${{ inputs.harness }}", app_id: "${{ secrets.PENDULUM_APP_ID }}", app_private_key: "${{ secrets.PENDULUM_APP_PRIVATE_KEY }}", vars: "${{ toJSON(vars) }}" }
+        with: { mode: account, rendered_accounts: "", pr: "${{ github.event.pull_request.number }}", harness: "${{ inputs.harness }}", app_id: "${{ secrets.PENDULUM_APP_ID }}", app_private_key: "${{ secrets.PENDULUM_APP_PRIVATE_KEY }}", vars: "${{ toJSON(vars) }}" }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -223,6 +231,7 @@ jobs:
           pr: ${{ github.event.pull_request.number }}
           harness: ${{ inputs.harness }}
           account: ${{ steps.account.outputs.account }}
+          reviewer_account: ${{ steps.account.outputs.reviewer_account }} # a reviewer on another harness: its account's secrets below
           app_id: ${{ secrets.PENDULUM_APP_ID }}
           app_private_key: ${{ secrets.PENDULUM_APP_PRIVATE_KEY }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -230,6 +239,7 @@ jobs:
           codex_vercel_gateway_key: ${{ secrets.PENDULUM_CODEX_VERCEL_GATEWAY_KEY }}
           copilot_github_token: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           vercel_ai_gateway_key: ${{ secrets.PENDULUM_VERCEL_AI_GATEWAY_KEY }}
+          openrouter_api_key: ${{ secrets.PENDULUM_OPENROUTER_API_KEY }}
           worker_secret_values: ${{ secrets.PENDULUM_WORKER_SECRET_VALUES }} # with PENDULUM_WORKER_SECRETS: the fix and answer passes only, never the reviewer
           # anthropic_oidc_exchange_url: ${{ vars.ANTHROPIC_OIDC_EXCHANGE_URL }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
