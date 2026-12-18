@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "name": "cave-crawl",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24.21.0"
+  },
+  "scripts": {
+    "check": "bash scripts/check-pack.sh"
+  },
+  "devDependencies": {
+    "clockgrove": "0.4.0",
+    "wrangler": "4.171.0"
+  }
+}
