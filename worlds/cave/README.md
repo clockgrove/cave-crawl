@@ -16,7 +16,7 @@ The Gullet and the Shingle are dark. A light in the Gullet also lights the Shing
 The things:
 
 - **The lantern**, in the Hut. You can carry it and light it.
-- **The windowsill**, in the Hut. It stays put and holds something small.
+- **The sill**, in the Hut. It stays put and holds something small.
 - **The pebbles**, in the Shingle. They stay put and all look alike.
 - **The humming stone**, in the Shingle among the pebbles. You find it by listening or touching in the dark; in the light it keeps quiet.
 
@@ -28,7 +28,7 @@ Hints are off. There are three points, and all three win, for a score of 3 of 3:
 
 - **hush**: hear the hum stop.
 - **stone**: take the humming stone.
-- **home**: put the stone on the windowsill.
+- **home**: put the stone on the sill.
 
 ## Walkthrough
 
@@ -45,7 +45,7 @@ Spoilers. This is the shortest win the winnability check finds, 12 commands:
 9. up
 10. up
 11. south
-12. put the stone on the windowsill
+12. put the stone on the sill
 
 The hum stops on command 4: the lantern lit in the Gullet lights the Shingle too, and that earns hush. Put the lantern out in the Shingle and the hum returns, so you can find the stone by listening.
 
@@ -53,7 +53,7 @@ The hum stops on command 4: the lantern lit in the Gullet lights the Shingle too
 
 - `manifest.json`: the pack's identity, version and the list of its resources, each with a sha256.
 - `resources/spaces/`: the four places.
-- `resources/actors/`: the lantern, windowsill, pebbles and stone.
+- `resources/actors/`: the lantern, sill, pebbles and stone.
 - `resources/archetypes/`: their kinds, with what can move.
 - `resources/policies/clock.json`: the world clock.
 - `resources/policies/visitors.json`: what players see and do: names, descriptions, exits, darkness, the hum, points and the win.
