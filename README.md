@@ -45,6 +45,8 @@ To move Clockgrove:
 - Dependabot opens one grouped PR for each Clockgrove release.
 - Or by hand: edit the exact versions in `package.json` (`clockgrove` and its `wrangler` peer together), run `pnpm install`, then `pnpm check`. If a golden differs, review its `.actual.json` and replace the golden only when the new behaviour is intended. Open a PR; its `ci` check proves the pack against the new release.
 
+Only a maintainer's PR (or Dependabot's) moves Clockgrove or changes the check: `package.json`, `pnpm-lock.yaml` and `scripts/check-pack.sh` are Pendulum protected paths, so a Pendulum worker can't change them.
+
 ## License
 
 The cave crawl is licensed under the [MIT License](LICENSE) ([REUSE.toml](REUSE.toml)). See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
