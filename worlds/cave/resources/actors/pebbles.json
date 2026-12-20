@@ -1,0 +1,1 @@
+{"archetype":{"id":"cave.pebble-kind","version":1},"capabilities":[],"id":"cave.pebbles","overrides":[],"placement":{"coordinates":[{"$bigint":"2000"},{"$bigint":"2000"}],"space":{"id":"cave.shingle","version":1}},"traits":[]}
