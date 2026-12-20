@@ -1,0 +1,1 @@
+{"archetype":{"id":"cave.lantern-kind","version":1},"capabilities":[],"id":"cave.lantern","overrides":[],"placement":{"coordinates":[{"$bigint":"1000"},{"$bigint":"1000"}],"space":{"id":"cave.hut","version":1}},"traits":[]}

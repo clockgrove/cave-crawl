@@ -1,0 +1,1 @@
+{"archetype":{"id":"cave.windowsill-kind","version":1},"capabilities":[],"id":"cave.windowsill","overrides":[],"placement":{"coordinates":[{"$bigint":"2000"},{"$bigint":"3500"}],"space":{"id":"cave.hut","version":1}},"traits":[]}

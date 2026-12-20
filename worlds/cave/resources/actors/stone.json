@@ -1,0 +1,1 @@
+{"archetype":{"id":"cave.stone-kind","version":1},"capabilities":[],"id":"cave.stone","overrides":[],"placement":{"coordinates":[{"$bigint":"2500"},{"$bigint":"1500"}],"space":{"id":"cave.shingle","version":1}},"traits":[]}
