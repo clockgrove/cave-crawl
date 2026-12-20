@@ -1,0 +1,74 @@
+{
+  "environment": "production",
+  "resources": {
+    "worker": "clockgrove-cave-humming-stone--production--runtime",
+    "queues": {
+      "worldReactions": {
+        "name": "clockgrove-cave-humming-stone--production--reactions",
+        "deadLetter": "clockgrove-cave-humming-stone--production--reactions-dlq"
+      },
+      "cognitiveIndexing": {
+        "name": "clockgrove-cave-humming-stone--production--indexing",
+        "deadLetter": "clockgrove-cave-humming-stone--production--indexing-dlq"
+      },
+      "externalEffects": {
+        "name": "clockgrove-cave-humming-stone--production--effects",
+        "deadLetter": "clockgrove-cave-humming-stone--production--effects-dlq"
+      }
+    },
+    "buckets": {
+      "artifacts": "clockgrove-cave-humming-stone--production--artifacts",
+      "assets": "clockgrove-cave-humming-stone--production--assets",
+      "backups": "clockgrove-cave-humming-stone--production--backups"
+    },
+    "hyperdrive": "clockgrove-cave-humming-stone--production--postgres",
+    "analytics": "clockgrove-cave-humming-stone--production--metrics",
+    "aiGateway": "clockgrove-cave-humming-stone_production_models",
+    "serviceToken": "clockgrove-cave-humming-stone--production--operations",
+    "turnstile": "clockgrove-cave-humming-stone--production--public",
+    "database": {
+      "project": "clockgrove-cave-humming-stone--production--postgres",
+      "branch": "clockgrove-cave-humming-stone--production--main",
+      "database": "clockgrove-cave-humming-stone--production--world",
+      "roles": {
+        "migrations": "clockgrove_migrator",
+        "runtime": "clockgrove_runtime",
+        "support": "clockgrove_support",
+        "backup": "clockgrove_backup",
+        "management": "clockgrove_management_reader",
+        "worldAuthorization": "clockgrove_world_reader"
+      },
+      "region": "aws-us-west-2"
+    }
+  },
+  "domains": {
+    "runtime": "cave.clockgrove.dev",
+    "dnsTarget": "runtime.clockgrove.dev"
+  },
+  "safeIds": {
+    "cloudflareAccountId": "615b168aa61f6905a475eba2eac9413d",
+    "cloudflareZoneId": "e18af0fcffa47500d76130f5a36d9cd3"
+  },
+  "retention": {
+    "queueSeconds": 86400,
+    "databaseSeconds": 21600,
+    "artifactDays": 30
+  },
+  "budgets": {
+    "modelMonthlyUsd": 100,
+    "requestsPerMinute": 600,
+    "databaseMinCu": 0.25,
+    "databaseMaxCu": 1
+  },
+  "compatibilityDate": "2026-10-01",
+  "modelAliases": {
+    "default": "interactive-standard",
+    "background": "background-standard"
+  },
+  "authentication": {
+    "providerEnvironment": "production",
+    "trustedIssuers": [],
+    "clientOrigins": [],
+    "safetyRules": []
+  }
+}

@@ -9,8 +9,8 @@
     "check": "bash scripts/check-pack.sh"
   },
   "devDependencies": {
-    "@clockgrove/client": "0.19.0",
-    "clockgrove": "0.26.0",
+    "@clockgrove/client": "0.21.0",
+    "clockgrove": "0.39.0",
     "wrangler": "4.173.1"
   }
 }

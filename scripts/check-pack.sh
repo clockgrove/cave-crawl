@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Checks this repository's world pack, worlds/cave, with the clockgrove CLI installed from npm (package.json).
+# It also checks that worlds/cave/CLOCKGROVE_COMMIT, the engine commit the hosted deploy runs, is that clockgrove's.
 # CI, Pendulum and local runs all use this script, through `pnpm check`, so they run the same check.
 # Until worlds/cave/manifest.json exists it skips, says so and exits 0.
 set -euo pipefail
@@ -20,6 +21,28 @@ if [[ ! -x "$clockgrove" ]]; then
   echo "clockgrove: not installed; run pnpm install" >&2
   exit 2
 fi
+
+# The hosted deploy runs the engine commit in worlds/cave/CLOCKGROVE_COMMIT; the pack is checked with the npm
+# clockgrove package.json pins. Both must be one engine: the pin equals that package's clockgroveRevision.
+pin_file="$pack/CLOCKGROVE_COMMIT"
+revision="$(node -p 'require("./node_modules/clockgrove/package.json").clockgroveRevision ?? ""')"
+version="$(node -p 'require("./node_modules/clockgrove/package.json").version')"
+if [[ ! -f "$pin_file" ]]; then
+  echo "clockgrove: $pin_file is missing; it holds the engine commit of clockgrove@$version ($revision)" >&2
+  exit 1
+fi
+pin="$(< "$pin_file")"
+if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]] || [[ "$pin" != "$revision" ]]; then
+  echo "clockgrove: $pin_file holds ${pin:-nothing}, but clockgrove@$version is engine commit ${revision:-unknown}; write that commit to the pin" >&2
+  exit 1
+fi
+# The deploy workflow calls the engine's reusable deploy at the pin: GitHub reads `uses:` before any step runs.
+deploy_workflow=.github/workflows/deploy.yml
+if ! grep -qx "    uses: clockgrove/clockgrove/.github/workflows/deploy.yml@$pin" "$deploy_workflow"; then
+  echo "clockgrove: $deploy_workflow must call clockgrove/clockgrove/.github/workflows/deploy.yml@$pin, the pin" >&2
+  exit 1
+fi
+echo "clockgrove: $pin_file and $deploy_workflow match clockgrove@$version ($revision)"
 
 # The optional Cloudflare geolocation fetch is off: the check makes no network call.
 export CLOUDFLARE_CF_FETCH_ENABLED=false
