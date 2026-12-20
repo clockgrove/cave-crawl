@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@clockgrove/client": "0.22.0",
-    "clockgrove": "0.43.0",
+    "clockgrove": "0.48.0",
     "wrangler": "4.173.1"
   }
 }
