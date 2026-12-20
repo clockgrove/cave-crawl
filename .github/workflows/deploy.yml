@@ -1,0 +1,62 @@
+name: Deploy
+
+# Deploys the humming stone (worlds/cave) as a hosted world through Clockgrove's reusable world deploy,
+# into this repository's `production` GitHub environment, whose one required reviewer approves the run.
+# The engine deploys only a qualified candidate: the commit in worlds/cave/CLOCKGROVE_COMMIT, with a
+# successful dispatched Quality run on clockgrove/clockgrove and that run's quality-evidence artifact.
+#
+# When it runs: only by hand. The `uses:` ref below is the same commit as worlds/cave/CLOCKGROVE_COMMIT;
+# `pnpm check` (scripts/check-pack.sh) refuses a difference.
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Clockgrove commit to deploy; empty means worlds/cave/CLOCKGROVE_COMMIT, the only one the deploy accepts
+        required: false
+        type: string
+      quality_run_id:
+        description: ID of the candidate's successful dispatched Quality run on clockgrove/clockgrove
+        required: true
+        type: string
+      artifact_id:
+        description: ID of that run's quality-evidence artifact
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.pin.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: worlds/cave/CLOCKGROVE_COMMIT
+          sparse-checkout-cone-mode: false
+      - id: pin
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          commit="${CANDIDATE:-$(< worlds/cave/CLOCKGROVE_COMMIT)}"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: candidate
+    # The reusable workflow reads the candidate's Quality run and artifacts with this token as well as
+    # CLOCKGROVE_EVIDENCE_TOKEN; it asks for no more than this.
+    permissions:
+      contents: read
+      actions: read
+    uses: clockgrove/clockgrove/.github/workflows/deploy.yml@4204fe5d32bcf62a9bd7652efbfee4a3c3222042
+    with:
+      world: worlds/cave
+      environment: production
+      candidate: ${{ needs.candidate.outputs.commit }}
+      quality_run_id: ${{ inputs.quality_run_id }}
+      artifact_id: ${{ inputs.artifact_id }}
+    secrets: inherit
