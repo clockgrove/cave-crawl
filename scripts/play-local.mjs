@@ -190,7 +190,7 @@ async function directions(client, player, owner) {
 async function win(client, player, owner) {
   const game = await Game.start(client, player, owner, "The 12-command win");
   const lantern = game.handle("lantern");
-  const windowsill = game.handle("windowsill");
+  const sill = game.handle("sill");
   let stone;
   const steps = [
     () => ({ kind: "take", objectId: lantern }),
@@ -204,7 +204,7 @@ async function win(client, player, owner) {
     () => ({ kind: "move", exit: "up" }),
     () => ({ kind: "move", exit: "up" }),
     () => ({ kind: "move", exit: "south" }),
-    () => ({ kind: "put", objectId: stone, containerId: windowsill }),
+    () => ({ kind: "put", objectId: stone, containerId: sill }),
   ];
   // Expected hum changes by command number; every other command reports none.
   const expectedChanges = { 4: "sound-stopped", 6: "sound-returned", 10: "sound-stopped" };
@@ -258,13 +258,13 @@ async function win(client, player, owner) {
 async function refusals(client, player, owner) {
   const game = await Game.start(client, player, owner, "Every refusal");
   const lantern = game.handle("lantern");
-  const windowsill = game.handle("windowsill");
+  const sill = game.handle("sill");
   await game.refuse({ kind: "move", exit: "west" }, "no-exit", "west from the Hut");
   await game.refuse({ kind: "drop", objectId: lantern }, "not-held", "drop the lantern before taking it");
-  await game.refuse({ kind: "take", objectId: windowsill }, "anchored", "take the windowsill");
+  await game.refuse({ kind: "take", objectId: sill }, "anchored", "take the sill");
   await game.refuse({ kind: "take", objectId: stoneName }, "unknown-target", "take the stone before it is found");
-  await game.refuse({ kind: "light", target: windowsill }, "not-light", "light the windowsill");
-  await game.refuse({ kind: "use", toolId: lantern, targetId: windowsill, use: "open" }, "tool-unsupported", "open the windowsill with the lantern");
+  await game.refuse({ kind: "light", target: sill }, "not-light", "light the sill");
+  await game.refuse({ kind: "use", toolId: lantern, targetId: sill, use: "open" }, "tool-unsupported", "open the sill with the lantern");
   await game.refuse({ kind: "use", toolId: lantern, targetId: lantern, use: "open" }, "same-object", "use the lantern on itself");
   await game.accept({ kind: "take", objectId: lantern });
   await game.refuse({ kind: "take", objectId: lantern }, "wrong-placement", "take the lantern again");
