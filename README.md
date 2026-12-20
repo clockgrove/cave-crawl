@@ -34,6 +34,8 @@ pnpm check
 
 CI installs with `pnpm install --frozen-lockfile`, so the lockfile must match `package.json`.
 
+With no `pnpm` on your `PATH`, run the same commands through Corepack, which ships with Node.js 24: `corepack pnpm install`, then `corepack pnpm check`. Pendulum's install and validation do this.
+
 `pnpm check` runs [`scripts/check-pack.sh`](scripts/check-pack.sh). While `worlds/cave` is absent or empty, it prints `clockgrove: SKIPPED, no world pack yet` and exits 0. A `worlds/cave` that holds files but no `manifest.json` is a broken pack, and the check runs and fails. Otherwise it runs `clockgrove pack check --pack worlds/cave`, then `clockgrove pack winnability --pack worlds/cave`. The winnability check reads `game.json` beside the pack, with its visitor policy, so the first pack must declare how it is won.
 
 A golden mismatch writes `<scenario>.actual.json` beside the golden for review; Git ignores it.
