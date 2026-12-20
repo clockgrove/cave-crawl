@@ -13,13 +13,18 @@ The first world is **the humming stone**, Layer 0 of the PRD: go into the dark o
 ## What's here
 
 This repository holds everything specific to the cave crawl:
-- `worlds/cave`: the world pack (manifest, resources, scenarios and goldens), once its first Objective writes it.
+- [`worlds/cave`](worlds/cave): the humming stone world pack (manifest, resources, scenarios and goldens). Its [README](worlds/cave/README.md) has the map, the points and a walkthrough.
+- `scripts/play-local.mjs`: a scripted client that starts the world locally and plays it to a win.
 
 The world is pure data: a world pack the engine loads. Engine, runtime, protocol and tool code lives in Clockgrove, never here. Its places, characters, puzzles and lines are original, never copied from a classic adventure.
 
 ## Status
 
-Pre-1.0, and new: the repository has its scaffolding, CI and Pendulum, but no world pack yet. Until `worlds/cave/manifest.json` exists, the pack check skips and says so, and CI passes on the rest (Git LFS, REUSE, installing the locked packages).
+Pre-1.0. The humming stone pack exists in `worlds/cave`, and `pnpm check` checks it: the pack check, then the winnability check. CI also checks Git LFS, REUSE and installing the locked packages.
+
+### Play it locally
+
+You need PostgreSQL 18 with pgvector. `node scripts/play-local.mjs` plays the walkthrough and checks the win. To play by hand, run `pnpm exec clockgrove world dev --pack worlds/cave --port 0`; its `clockgrove.world.ready` line holds the origin and the player credential, which you keep private.
 
 ## Checking the pack against Clockgrove
 
@@ -36,7 +41,7 @@ CI installs with `pnpm install --frozen-lockfile`, so the lockfile must match `p
 
 With no `pnpm` on your `PATH`, run the same commands through Corepack, which ships with Node.js 24: `corepack pnpm install`, then `corepack pnpm check`. Pendulum's install and validation do this.
 
-`pnpm check` runs [`scripts/check-pack.sh`](scripts/check-pack.sh). While `worlds/cave` is absent or empty, it prints `clockgrove: SKIPPED, no world pack yet` and exits 0. A `worlds/cave` that holds files but no `manifest.json` is a broken pack, and the check runs and fails. Otherwise it runs `clockgrove pack check --pack worlds/cave`, then `clockgrove pack winnability --pack worlds/cave`. The winnability check reads `game.json` beside the pack, with its visitor policy, so the first pack must declare how it is won.
+`pnpm check` runs [`scripts/check-pack.sh`](scripts/check-pack.sh). While `worlds/cave` is absent or empty, it prints `clockgrove: SKIPPED, no world pack yet` and exits 0. A `worlds/cave` that holds files but no `manifest.json` is a broken pack, and the check runs and fails. Otherwise it runs `clockgrove pack check --pack worlds/cave`, then `clockgrove pack winnability --pack worlds/cave`. The winnability check reads how the pack is won from the `game` block of its visitor policy, [`worlds/cave/resources/policies/visitors.json`](worlds/cave/resources/policies/visitors.json).
 
 A golden mismatch writes `<scenario>.actual.json` beside the golden for review; Git ignores it.
 
