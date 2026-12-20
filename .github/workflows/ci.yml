@@ -1,15 +1,15 @@
 name: CI
 
 # The one required check, `ci`: every Git LFS object is present and intact, every file has licence
-# metadata under REUSE 3.3, the pinned Clockgrove fetches and installs on the Node.js it pins, and the
-# world pack in worlds/cave passes Clockgrove's external world-pack check at the commit pinned in
-# CLOCKGROVE_COMMIT (scripts/clockgrove.sh, the same command Pendulum and people run). Until
-# worlds/cave/manifest.json exists, the pack check skips and says so.
+# metadata under REUSE 3.3, the published Clockgrove packages install from the lockfile at the exact
+# versions in package.json, and the world pack in worlds/cave passes `pnpm check` (scripts/check-pack.sh:
+# the published `clockgrove pack check`, then `clockgrove pack winnability`), the same command Pendulum
+# and people run. Until worlds/cave/manifest.json exists, the pack check skips and says so.
 #
 # When it runs: on every pull request and every merge-queue entry, once a day on main, and by hand.
 # Not on a push to main: main only moves through the merge queue, and the queue's run tests the very
 # commit that lands (the same SHA), so a push run tested it a second time. The daily run is what tells
-# main went red on its own (a new pin, toolchain or tool change upstream), and the base-failure check
+# main went red on its own (a toolchain or tool change upstream), and the base-failure check
 # Pendulum makes reads the check runs on main's commits, which the queue's runs are.
 on:
   pull_request:
@@ -48,16 +48,19 @@ jobs:
         run: |
           if [ -e .claude/skills ] || [ -e .agents/skills ]; then diff -r .claude/skills .agents/skills; else echo "No skills yet."; fi
 
-      # Clockgrove's own toolchain (its .github/actions/toolchain): this Node.js, pnpm through
-      # Corepack. `scripts/clockgrove.sh fetch` fails when the pinned commit's engines.node differs.
-      - name: Set up Clockgrove's Node.js
+      # Clockgrove's own toolchain: this Node.js, and pnpm through Corepack at the version package.json's
+      # packageManager names.
+      - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.21.0
           package-manager-cache: false
 
-      - name: Fetch and install the pinned Clockgrove
-        run: bash scripts/clockgrove.sh fetch
+      - name: Enable pnpm through Corepack
+        run: corepack enable pnpm
+
+      - name: Install the pinned packages from the lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Check the world pack against Clockgrove
-        run: bash scripts/clockgrove.sh check
+        run: pnpm check
