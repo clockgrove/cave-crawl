@@ -1,6 +1,6 @@
 # The cave crawl
 
-The cave crawl is an original text adventure world for [Clockgrove](https://github.com/clockgrove/clockgrove), the engine for persistent, living worlds. You play it in words: type "go down" and the lantern light shrinks to a circle on wet stone. Somewhere ahead water drips, and somewhere below, something hums. People and AI agents play it alike, over the world's own MCP server.
+The cave crawl is an original text adventure world for [Clockgrove](https://github.com/clockgrove/clockgrove), the engine for persistent, living worlds. You play it in words: tell Claude "go down" and the lantern light shrinks to a circle on wet stone. Somewhere ahead water drips, and somewhere below, something hums. People and AI agents play it alike, over the world's own MCP server.
 
 It's a classic cave crawl, with dark passages, a lantern that runs out, fair puzzles, treasures to carry home and an inhabitant with errands of his own. What the old games faked, Clockgrove makes real: the world keeps the truth in its journal, so the lantern really runs down and "why?" always has a true answer.
 
