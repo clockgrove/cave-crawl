@@ -70,5 +70,6 @@
     "trustedIssuers": [],
     "clientOrigins": [],
     "safetyRules": []
-  }
+  },
+  "disposableData": true
 }
