@@ -34,7 +34,7 @@ You need PostgreSQL 18 with pgvector. `node scripts/play-local.mjs` plays the wa
 
 The cave crawl uses Clockgrove like any third party: from its published npm packages. [`package.json`](package.json) names `clockgrove` and its required peer `wrangler` at exact versions, and [`pnpm-lock.yaml`](pnpm-lock.yaml) locks them. CI's required `ci` check, Pendulum's validation and a local run all use the same command.
 
-From a fresh clone you need only Node.js 26.15.0 or later ([`mise.toml`](mise.toml) pins it) and pnpm, the version in `packageManager` (Corepack picks it):
+From a fresh clone you need only Node.js 26.15.0 or later ([`mise.toml`](mise.toml) pins it) and pnpm, the version in `packageManager`:
 
 ```sh
 pnpm install
@@ -43,7 +43,7 @@ pnpm check
 
 CI installs with `pnpm install --frozen-lockfile`, so the lockfile must match `package.json`.
 
-With no `pnpm` on your `PATH`, run the same commands through Corepack, which ships with Node.js 24: `corepack pnpm install`, then `corepack pnpm check`. Pendulum's install and validation do this.
+With no `pnpm` on your `PATH`, run the same commands through Corepack, which Node.js 26 does not include (`npm install -g corepack`): `corepack pnpm install`, then `corepack pnpm check`. Pendulum's install and validation do this.
 
 `pnpm check` runs [`scripts/check-pack.sh`](scripts/check-pack.sh). While `worlds/cave` is absent or empty, it prints `clockgrove: SKIPPED, no world pack yet` and exits 0. A `worlds/cave` that holds files but no `manifest.json` is a broken pack, and the check runs and fails. Otherwise it runs `clockgrove pack check --pack worlds/cave`, then `clockgrove pack winnability --pack worlds/cave`. The winnability check reads how the pack is won from the `game` block of its visitor policy, [`worlds/cave/resources/policies/visitors.json`](worlds/cave/resources/policies/visitors.json).
 
