@@ -175,7 +175,7 @@ async function directions(client, player, owner) {
   const game = await Game.start(client, player, owner, "Hum directions and changes (separate game)");
   const lantern = game.handle("lantern");
   await game.listenFrom("from the north");
-  await game.accept({ kind: "take", objectId: lantern });
+  await game.accept({ kind: "pickup", objectId: lantern });
   await game.accept({ kind: "move", exit: "north" });
   await game.listenFrom("from below");
   await game.accept({ kind: "move", exit: "down" });
@@ -183,7 +183,7 @@ async function directions(client, player, owner) {
   await game.listenFrom("from below");
   const lit = await game.accept({ kind: "light", target: lantern });
   check(soundChange(lit, "sound-stopped"), "lighting the lantern in the Gullet did not report the hum stopping");
-  const dark = await game.accept({ kind: "put-out", target: lantern });
+  const dark = await game.accept({ kind: "extinguish", target: lantern });
   check(soundChange(dark, "sound-returned"), "putting the lantern out in the Gullet did not report the hum returning");
 }
 
@@ -193,14 +193,14 @@ async function win(client, player, owner) {
   const sill = game.handle("sill");
   let stone;
   const steps = [
-    () => ({ kind: "take", objectId: lantern }),
+    () => ({ kind: "pickup", objectId: lantern }),
     () => ({ kind: "move", exit: "north" }),
     () => ({ kind: "move", exit: "down" }),
     () => ({ kind: "light", target: lantern }),
     () => ({ kind: "move", exit: "down" }),
-    () => ({ kind: "put-out", target: lantern }),
+    () => ({ kind: "extinguish", target: lantern }),
     () => ({ kind: "listen" }),
-    () => ({ kind: "take", objectId: stone }),
+    () => ({ kind: "pickup", objectId: stone }),
     () => ({ kind: "move", exit: "up" }),
     () => ({ kind: "move", exit: "up" }),
     () => ({ kind: "move", exit: "south" }),
@@ -261,13 +261,13 @@ async function refusals(client, player, owner) {
   const sill = game.handle("sill");
   await game.refuse({ kind: "move", exit: "west" }, "no-exit", "west from the Hut");
   await game.refuse({ kind: "drop", objectId: lantern }, "not-held", "drop the lantern before taking it");
-  await game.refuse({ kind: "take", objectId: sill }, "anchored", "take the sill");
-  await game.refuse({ kind: "take", objectId: stoneName }, "unknown-target", "take the stone before it is found");
+  await game.refuse({ kind: "pickup", objectId: sill }, "anchored", "take the sill");
+  await game.refuse({ kind: "pickup", objectId: stoneName }, "unknown-target", "take the stone before it is found");
   await game.refuse({ kind: "light", target: sill }, "not-light", "light the sill");
   await game.refuse({ kind: "use", toolId: lantern, targetId: sill, use: "open" }, "tool-unsupported", "open the sill with the lantern");
   await game.refuse({ kind: "use", toolId: lantern, targetId: lantern, use: "open" }, "same-object", "use the lantern on itself");
-  await game.accept({ kind: "take", objectId: lantern });
-  await game.refuse({ kind: "take", objectId: lantern }, "wrong-placement", "take the lantern again");
+  await game.accept({ kind: "pickup", objectId: lantern });
+  await game.refuse({ kind: "pickup", objectId: lantern }, "wrong-placement", "take the lantern again");
   await game.refuse({ kind: "put", objectId: lantern, containerId: lantern }, "inaccessible", "put the lantern in itself");
   await game.accept({ kind: "move", exit: "north" });
   await game.accept({ kind: "move", exit: "down" });
@@ -275,9 +275,9 @@ async function refusals(client, player, owner) {
   await game.accept({ kind: "light", target: lantern });
   await game.accept({ kind: "move", exit: "down" });
   await game.refuse({ kind: "listen" }, "state-condition", "listen on the lit Shingle");
-  await game.refuse({ kind: "take", objectId: game.handle("pebbles") }, "group", "take a pebble in the light");
-  await game.accept({ kind: "put-out", target: lantern });
-  await game.refuse({ kind: "take", objectId: "pebbles" }, "anchored", "take the pebbles in the dark");
+  await game.refuse({ kind: "pickup", objectId: game.handle("pebbles") }, "group", "take a pebble in the light");
+  await game.accept({ kind: "extinguish", target: lantern });
+  await game.refuse({ kind: "pickup", objectId: "pebbles" }, "anchored", "take the pebbles in the dark");
 }
 
 async function main() {
