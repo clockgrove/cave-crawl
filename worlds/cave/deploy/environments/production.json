@@ -31,6 +31,7 @@
       "branch": "clockgrove-cave-humming-stone--production--main",
       "database": "clockgrove-cave-humming-stone--production--world",
       "roles": {
+        "guestAdmission": "clockgrove_guest_admission",
         "migrations": "clockgrove_migrator",
         "runtime": "clockgrove_runtime",
         "support": "clockgrove_support",
