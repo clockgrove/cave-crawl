@@ -18,7 +18,7 @@ The cave crawl is a public repository: an original text adventure world built on
 
 ## Scope
 
-- **The world is pure data.** Everything here is a world pack in `worlds/cave` (manifest, resources, scenarios, goldens) that the engine loads. Engine, runtime, protocol, contract and tool code belongs in [clockgrove/clockgrove](https://github.com/clockgrove/clockgrove); MCP server code belongs in [clockgrove/text](https://github.com/clockgrove/text). If the world needs something the engine can't do, open an issue there; never work around it with code here.
+- **The world is pure data.** Everything here is a world pack in `worlds/cave` (manifest, resources, scenarios, goldens) that the engine loads. Engine, runtime, protocol, contract, tool and MCP server code belongs in [clockgrove/clockgrove](https://github.com/clockgrove/clockgrove). If the world needs something the engine can't do, open an issue there; never work around it with code here.
 - **Original content only.** Every place, character, object, puzzle and line is written for this world. Never copy or closely paraphrase a classic adventure (Colossal Cave, Zork, the Infocom games or any other): no matching maps, puzzles, names or prose. The genre's conventions (darkness, a lantern, treasures, a score) are fair to use; their specific expressions are not.
 - **The pack passes the engine's check.** `pnpm check` is the gate, here, in CI and in Pendulum's validation. Change a golden only when the new behaviour is intended, and say why in the pull request.
 - **Media goes in Git LFS:** `.gitattributes` decides what's stored there.
