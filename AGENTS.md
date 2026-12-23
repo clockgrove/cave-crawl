@@ -13,7 +13,7 @@ The cave crawl is a public repository: an original text adventure world built on
 
 ## Design
 
-- **The design is the [cave crawl PRD](https://claude.ai/artifact/JXL9MJWv2CdSfe5ZUxm3G5).** It plans the cave in layers; the humming stone is Layer 0. Read the layer you are working on, and the layers inside it, before changing the world.
+- **The cave is planned in layers:** the humming stone (Layer 0), [the lantern cave](https://github.com/clockgrove/clockgrove/issues/1509) (Layer 1) and [the whole cave](https://github.com/clockgrove/clockgrove/issues/1474) (Layer 2). Read the layer you are working on, and the layers inside it, before changing the world.
 - **A layer builds only on the layers inside it.** Never break an inner layer to grow an outer one: with models off the world still plays, and the humming stone stays winnable.
 
 ## Scope

@@ -1,6 +1,6 @@
 # The humming stone
 
-This is the world pack `cave.humming-stone`, Layer 0 of the [cave crawl PRD](https://claude.ai/artifact/JXL9MJWv2CdSfe5ZUxm3G5). You go into the dark on purpose, find a stone by sound and touch, and bring it home. It is pure data: Clockgrove loads it, and no code lives here.
+This is the world pack `cave.humming-stone`, Layer 0 of [the cave crawl](../../README.md). You go into the dark on purpose, find a stone by sound and touch, and bring it home. It is pure data: Clockgrove loads it, and no code lives here.
 
 ## The world
 
