@@ -1,1 +1,1 @@
-{"assertions":[{"id":"replay-matches","kind":"path","operator":"eq","path":["replay","matches"],"run":"main","value":true}],"kind":"clockgrove.scenario","name":"opening","pack":{"id":"cave.humming-stone","version":"1.0.1"},"schemaVersion":1,"steps":[]}
+{"assertions":[{"id":"replay-matches","kind":"path","operator":"eq","path":["replay","matches"],"run":"main","value":true}],"kind":"clockgrove.scenario","name":"opening","pack":{"id":"cave.humming-stone","version":"1.1.0"},"schemaVersion":1,"steps":[]}
