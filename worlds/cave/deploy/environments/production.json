@@ -66,6 +66,12 @@
     "default": "interactive-standard",
     "background": "background-standard"
   },
+  "modelGateway": "vercel",
+  "personalDetails": "on",
+  "moderationJudge": {
+    "modelAlias": "operator.moderation",
+    "model": "perplexity/pplx-decider-v1.2"
+  },
   "authentication": {
     "providerEnvironment": "production",
     "trustedIssuers": [],
