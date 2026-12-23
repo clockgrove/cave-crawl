@@ -4,11 +4,11 @@ The cave crawl is an original text adventure world for [Clockgrove](https://gith
 
 It's a classic cave crawl, with dark passages, a lantern that runs out, fair puzzles, treasures to carry home and an inhabitant with errands of his own. What the old games faked, Clockgrove makes real: the world keeps the truth in its journal, so the lantern really runs down and "why?" always has a true answer.
 
-The design is the [cave crawl PRD](https://claude.ai/artifact/JXL9MJWv2CdSfe5ZUxm3G5). It plans the cave in layers, each a whole game that builds only on the layers inside it.
+The cave is planned in layers, each a whole game that builds only on the layers inside it: [the humming stone](https://github.com/clockgrove/cave-crawl/issues/3) (Layer 0), [the lantern cave](https://github.com/clockgrove/clockgrove/issues/1509) (Layer 1) and [the whole cave](https://github.com/clockgrove/clockgrove/issues/1474) (Layer 2). Later layers add [the narrator's voice](https://github.com/clockgrove/clockgrove/issues/1511), [live decisions](https://github.com/clockgrove/clockgrove/issues/1512) and [a shared world](https://github.com/clockgrove/clockgrove/issues/1513).
 
 ## The humming stone
 
-The first world is **the humming stone**, Layer 0 of the PRD: go into the dark on purpose, find a stone by sound and touch, bring it home and win, in a few minutes. Later layers grow the cave around it. The engine work it needs is tracked in Clockgrove ([clockgrove/clockgrove#1499](https://github.com/clockgrove/clockgrove/issues/1499)).
+The first world is **the humming stone**, Layer 0 of the cave: go into the dark on purpose, find a stone by sound and touch, bring it home and win, in a few minutes. Later layers grow the cave around it. The engine work it needed is in Clockgrove ([#1497](https://github.com/clockgrove/clockgrove/issues/1497), [#1498](https://github.com/clockgrove/clockgrove/issues/1498) and [#1500](https://github.com/clockgrove/clockgrove/issues/1500)).
 
 ## Play it in Claude
 
