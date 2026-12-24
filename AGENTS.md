@@ -22,6 +22,7 @@ The cave crawl is a public repository: an original text adventure world built on
 - **Original content only.** Every place, character, object, puzzle and line is written for this world. Never copy or closely paraphrase a classic adventure (Colossal Cave, Zork, the Infocom games or any other): no matching maps, puzzles, names or prose. The genre's conventions (darkness, a lantern, treasures, a score) are fair to use; their specific expressions are not.
 - **The pack passes the engine's check.** `pnpm check` is the gate, here, in CI and in Pendulum's validation. Change a golden only when the new behaviour is intended, and say why in the pull request.
 - **Media goes in Git LFS:** `.gitattributes` decides what's stored there.
+- **No shared lists.** A change adds no entry to a file that unrelated changes also add to when the item can carry it itself. A list that must exist is sorted and checked against what it lists.
 
 ## Dependencies
 
