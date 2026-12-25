@@ -167,19 +167,19 @@ importers:
   .:
     devDependencies:
       '@clockgrove/client':
-        specifier: 0.50.0
-        version: 0.50.0
+        specifier: 0.88.0
+        version: 0.88.0
       clockgrove:
-        specifier: 0.157.0
-        version: 0.157.0(wrangler@4.173.1)
+        specifier: 0.245.0
+        version: 0.245.0(wrangler@4.173.1(@types/node@18.19.130))
       wrangler:
         specifier: 4.173.1
-        version: 4.173.1
+        version: 4.173.1(@types/node@18.19.130)
 
 packages:
 
-  '@clockgrove/client@0.50.0':
-    resolution: {integrity: sha512-L5hWkgDOPmO2LOpgSDKBs33NXnHXRSgUCmvOJlVlnLsoL3gEmvt6yewt2AQyAhRBMC5JlLAwpNvJ0ocix0z9Hw==}
+  '@clockgrove/client@0.88.0':
+    resolution: {integrity: sha512-DsLfL4ixryxfYL8ZtK7vGbFWTJZ5W95NDs92reVh9cJh3Bm20sbc6YzzIR6QQzfGoyag+31PiWJSxS8AC1qI6Q==}
     engines: {node: '>=24.0.0'}
     hasBin: true
 
@@ -623,8 +623,8 @@ packages:
     resolution: {integrity: sha512-dLitG79d+GV1Nb/VYcCDFivJeK1hiukt9QjRNVOsUtTy1rR1YJsmpGGTZ3qJos+uw7WmWF4wUwBd9jxjocFC2w==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
-  clockgrove@0.157.0:
-    resolution: {integrity: sha512-8BF7Nm/oQA0ywPYGC0fBT4Nj6Hk+m6J7QR8DdyDiduqFBV0wNWR7fAzjTw/RzqqIk2CnNc0BDV0zQSgxyO0y8w==}
+  clockgrove@0.245.0:
+    resolution: {integrity: sha512-5Q8IOfZF7Lb82TAzlnUZ91XU66t2BFLURT5Tat/Te8AfzG5xTujuvd1DTeJ6h2R3FFrH4MA/hAp6hmB76GS5vQ==}
     engines: {node: '>=24.0.0'}
     hasBin: true
     peerDependencies:
@@ -862,7 +862,7 @@ packages:
 
 snapshots:
 
-  '@clockgrove/client@0.50.0': {}
+  '@clockgrove/client@0.88.0': {}
 
   '@cloudflare/kv-asset-handler@0.5.1': {}
 
@@ -1150,9 +1150,9 @@ snapshots:
 
   chalk@5.3.0: {}
 
-  clockgrove@0.157.0(wrangler@4.173.1):
+  clockgrove@0.245.0(wrangler@4.173.1(@types/node@18.19.130)):
     optionalDependencies:
-      wrangler: 4.173.1
+      wrangler: 4.173.1(@types/node@18.19.130)
 
   cloudflare@5.2.0:
     dependencies:
@@ -1298,12 +1298,12 @@ snapshots:
     dependencies:
       mime-db: 1.52.0
 
-  miniflare@5.20261208.1:
+  miniflare@5.20261208.1(@types/node@18.19.130):
     dependencies:
       '@cloudflare/workers-types': 5.20261208.1
       '@cspotcode/source-map-support': 0.8.1
       '@types/ws': 8.5.10
-      sharp: 0.35.5
+      sharp: 0.35.5(@types/node@18.19.130)
       undici: 8.13.1
       workerd: 1.20261208.1
       ws: 8.23.1
@@ -1328,7 +1328,7 @@ snapshots:
 
   semver@7.8.6: {}
 
-  sharp@0.35.5:
+  sharp@0.35.5(@types/node@18.19.130):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -1359,6 +1359,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
+      '@types/node': 18.19.130
 
   supports-color@10.2.2: {}
 
@@ -1392,7 +1393,7 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261208.1
       '@cloudflare/workerd-windows-64': 1.20261208.1
 
-  wrangler@4.173.1:
+  wrangler@4.173.1(@types/node@18.19.130):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261208.1)
@@ -1403,7 +1404,7 @@ snapshots:
       cloudflare: 5.2.0
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
-      miniflare: 5.20261208.1
+      miniflare: 5.20261208.1(@types/node@18.19.130)
       path-to-regexp: 6.3.0
       undici: 8.13.1
       unenv: 2.0.0-rc.24
