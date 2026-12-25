@@ -170,8 +170,8 @@ importers:
         specifier: 0.88.0
         version: 0.88.0
       clockgrove:
-        specifier: 0.245.0
-        version: 0.245.0(wrangler@4.173.1(@types/node@18.19.130))
+        specifier: 0.246.0
+        version: 0.246.0(wrangler@4.173.1(@types/node@18.19.130))
       wrangler:
         specifier: 4.173.1
         version: 4.173.1(@types/node@18.19.130)
@@ -623,8 +623,8 @@ packages:
     resolution: {integrity: sha512-dLitG79d+GV1Nb/VYcCDFivJeK1hiukt9QjRNVOsUtTy1rR1YJsmpGGTZ3qJos+uw7WmWF4wUwBd9jxjocFC2w==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
-  clockgrove@0.245.0:
-    resolution: {integrity: sha512-5Q8IOfZF7Lb82TAzlnUZ91XU66t2BFLURT5Tat/Te8AfzG5xTujuvd1DTeJ6h2R3FFrH4MA/hAp6hmB76GS5vQ==}
+  clockgrove@0.246.0:
+    resolution: {integrity: sha512-WuvwH8o41QfIGiZVtPMZk/ur9dL+s3W4vrHH/FGYQRdT/SRjzC+ZCItuKHckEbv7VkVtK9PU766Z1C2hMmfxJA==}
     engines: {node: '>=24.0.0'}
     hasBin: true
     peerDependencies:
@@ -1150,7 +1150,7 @@ snapshots:
 
   chalk@5.3.0: {}
 
-  clockgrove@0.245.0(wrangler@4.173.1(@types/node@18.19.130)):
+  clockgrove@0.246.0(wrangler@4.173.1(@types/node@18.19.130)):
     optionalDependencies:
       wrangler: 4.173.1(@types/node@18.19.130)
 
