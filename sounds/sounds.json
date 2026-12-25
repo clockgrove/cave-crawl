@@ -1,0 +1,269 @@
+{
+ "rights": {
+  "owner": "Kirk Marple",
+  "confirmed": "2026-12-23",
+  "commercial": "yes, in the cave game",
+  "modification": "yes",
+  "ai": "AI-made; carries SynthID; never say a person made it",
+  "basis": "OpenAI Terms of Use, effective 2026-01-01: the user owns the output"
+ },
+ "sounds": [
+  {
+   "file": "hum.wav",
+   "use": "the humming stone; loop; dry: the mix sets direction and distance, and cuts it dead when lit",
+   "loop": true,
+   "seconds": 12.0,
+   "channels": 2,
+   "sampleRate": 48000,
+   "sha256": "89bc415d7d0ea2b95b556ca42866e6462314fce0b08b13ae038c1efc01b26e95",
+   "spec": {
+    "kind": "ambience",
+    "assetId": "hum",
+    "loopS": 12,
+    "brief": "One small stone humming to itself: a low, steady, continuous tone near 110 Hz, warm and faintly trembling, like a thick plucked string that never dies away. Recorded very close and completely dry. Constant level from first moment to last. Only the hum: no echo, no reverb, no melody, no voice, no wind, no water, no fade."
+   },
+   "seed": 4068072087,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:06:26.959Z"
+  },
+  {
+   "file": "hut.wav",
+   "use": "Drover's Hut; loop",
+   "loop": true,
+   "seconds": 20.0,
+   "channels": 2,
+   "sampleRate": 48000,
+   "sha256": "0628c83b4136bdcd5635229edb57aa2dfbb1b7aea0cb9f9d078c5e371b0055ee",
+   "spec": {
+    "kind": "ambience",
+    "assetId": "hut",
+    "loopS": 20,
+    "brief": "Inside a small one-room stone hut with a turf roof on a still morning. A quiet, close room with thick walls; faint soft wind outside the window, now and then a tiny creak of old wood. The hearth is cold: no fire. No voices, no birds, no music, no hum, no footsteps, no clock."
+   },
+   "seed": 1156698002,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:40:52.568Z"
+  },
+  {
+   "file": "rim.wav",
+   "use": "the Rim; loop",
+   "loop": true,
+   "seconds": 20.0,
+   "channels": 2,
+   "sampleRate": 48000,
+   "sha256": "ae3e18c827b461c4d033cfcaff5e90a7d3bd1202e81964d0d63a7a1734efc133",
+   "spec": {
+    "kind": "ambience",
+    "assetId": "rim",
+    "loopS": 20,
+    "brief": "Out on a bare hillside at the lip of a rock crack. Steady wind combs through dry heather with a soft, grainy rustle, rising and easing gently, and a low hollow breath of air across the mouth of the crack. No voices, no birds, no animals, no music, no hum, no water, no footsteps."
+   },
+   "seed": 2255075513,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:40:50.795Z"
+  },
+  {
+   "file": "gullet.wav",
+   "use": "the Gullet; loop",
+   "loop": true,
+   "seconds": 20.0,
+   "channels": 2,
+   "sampleRate": 48000,
+   "sha256": "66fd20654d876d513f80041438cde1b4358b392ad57c0cfcde2fc96e7a75c0c5",
+   "spec": {
+    "kind": "ambience",
+    "assetId": "gullet",
+    "loopS": 20,
+    "brief": "Inside a tight, steep passage of wet stone underground. Water ticks irregularly inside the walls: small, separate ticks at different distances, a few each second at most, sometimes a gap. Very still, close air with a faint low hush far above. Natural and quiet. No hum, no tone, no music, no voice, no animals, no stream, no footsteps."
+   },
+   "seed": 238514858,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:10:04.061Z"
+  },
+  {
+   "file": "shingle.wav",
+   "use": "the Shingle; loop",
+   "loop": true,
+   "seconds": 20.0,
+   "channels": 2,
+   "sampleRate": 48000,
+   "sha256": "4377be050f8d4da062e4da99fe1c5e2fb76e0904436042b0d0d40734f03f1f70",
+   "spec": {
+    "kind": "ambience",
+    "assetId": "shingle",
+    "loopS": 20,
+    "brief": "Deep in a low underground chamber with a floor of loose pebbles. Very quiet, close, damp air under a sagging roof; a soft drip now and then from beaded damp, and rarely one pebble settling with a tiny click. No voices, no music, no hum, no tone, no wind, no stream, no footsteps."
+   },
+   "seed": 2531078411,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:40:42.023Z"
+  },
+  {
+   "file": "lantern-light.wav",
+   "use": "light the lantern",
+   "loop": false,
+   "seconds": 2.38,
+   "channels": 1,
+   "sampleRate": 48000,
+   "sha256": "75ef51b78978d223deff14858f8beed0863b9547168a1e50ff6a3807be3265a9",
+   "spec": {
+    "kind": "sfx",
+    "assetId": "lantern-light",
+    "maxDurationS": 3.5,
+    "brief": "Foley of lighting an old tin candle lantern, close microphone, full level, dry. A wooden match scrapes hard and flares with a bright fizz, the wick catches with a clear fluttering whoosh of flame, then the little tin door snaps shut with a sharp metallic click. All three sounds are clear and loud.",
+    "timedSections": [
+     {
+      "start": 0.0,
+      "end": 0.8,
+      "description": "one match strike and flare"
+     },
+     {
+      "start": 0.8,
+      "end": 2.2,
+      "description": "the small wick takes with a soft flutter"
+     },
+     {
+      "start": 2.4,
+      "end": 3.0,
+      "description": "the little tin door clicks shut"
+     }
+    ]
+   },
+   "seed": 1156300455,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:16:15.108Z"
+  },
+  {
+   "file": "lantern-out.wav",
+   "use": "put out the lantern",
+   "loop": false,
+   "seconds": 1.85,
+   "channels": 1,
+   "sampleRate": 48000,
+   "sha256": "592f1bbe766e38d49c3c767c79627aa984fc643e898257a7f4681854d4c7709c",
+   "spec": {
+    "kind": "sfx",
+    "assetId": "lantern-out",
+    "maxDurationS": 2,
+    "brief": "Foley, close microphone, full level, dry. Starts at once: a little tin door snaps open with a sharp metallic click, then wet fingers pinch a candle wick with a loud crisp sizzling hiss that fades away over a second. Both sounds clear and loud. No voice, no breath, no music, no echo.",
+    "timedSections": [
+     {
+      "start": 0,
+      "end": 0.4,
+      "description": "tin door snaps open, sharp click"
+     },
+     {
+      "start": 0.5,
+      "end": 1.9,
+      "description": "loud crisp sizzle of a pinched wick, fading"
+     }
+    ]
+   },
+   "seed": 3119324635,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:42:59.056Z"
+  },
+  {
+   "file": "lantern-lift.wav",
+   "use": "take the lantern",
+   "loop": false,
+   "seconds": 0.89,
+   "channels": 1,
+   "sampleRate": 48000,
+   "sha256": "8a208b1fa3c852711a54c0656e0f040d1bf176834ba1b75d4e05b034c97ae3df",
+   "spec": {
+    "kind": "sfx",
+    "assetId": "lantern-lift",
+    "maxDurationS": 1.8,
+    "brief": "Picking up an old tin lantern from a wooden table, close microphone, dry, clear level. The thin wire handle swings up with a light squeak, the hollow tin body rattles softly as it lifts. No voice, no music, no echo."
+   },
+   "seed": 3103731043,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:41:27.563Z"
+  },
+  {
+   "file": "climb.wav",
+   "use": "climb between Rim, Gullet and Shingle",
+   "loop": false,
+   "seconds": 3.41,
+   "channels": 1,
+   "sampleRate": 48000,
+   "sha256": "7664da6942cf7c9f2bee56fccb4fe9b810935a7499d7de979e42bfdba65aa910",
+   "spec": {
+    "kind": "sfx",
+    "assetId": "climb",
+    "maxDurationS": 3.5,
+    "brief": "Climbing down over wet boulders in a narrow rock passage, close and natural. A leather boot scrapes and finds a hold, a hand slaps wet stone, cloth brushes the wall, a second boot steps down with a small splash. No voice, no breath, no music, no hum."
+   },
+   "seed": 3072078620,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:41:27.564Z"
+  },
+  {
+   "file": "shingle-steps.wav",
+   "use": "walk in the Shingle",
+   "loop": false,
+   "seconds": 3.06,
+   "channels": 1,
+   "sampleRate": 48000,
+   "sha256": "e44dafe8bccfd21ba4c8768abf203b1aa40b8368fd48cdb0ee6d4b3e582408bf",
+   "spec": {
+    "kind": "sfx",
+    "assetId": "shingle-steps",
+    "maxDurationS": 3.5,
+    "brief": "Four slow, careful footsteps on deep loose flat pebbles in a low stone chamber. Each step sinks a little, and the pebbles shift and click against each other, then settle. Close and natural. No voice, no water, no music, no hum."
+   },
+   "seed": 3220171205,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:07:13.828Z"
+  },
+  {
+   "file": "stone-lift.wav",
+   "use": "take the stone",
+   "loop": false,
+   "seconds": 1.48,
+   "channels": 1,
+   "sampleRate": 48000,
+   "sha256": "14e9c62b649ed553b7587d85fd459f0751e0b2a2829895567b80f73096bf32c3",
+   "spec": {
+    "kind": "sfx",
+    "assetId": "stone-lift",
+    "maxDurationS": 2,
+    "brief": "One egg-sized stone lifted out of loose flat pebbles by hand, close microphone, clear level. Fingers push pebbles aside with small dry clicks, the stone comes free with a soft scrape, the pebbles settle into the gap. No voice, no music, no hum, no echo."
+   },
+   "seed": 2678693933,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:41:26.636Z"
+  },
+  {
+   "file": "stone-sill.wav",
+   "use": "put the stone on the sill (the win)",
+   "loop": false,
+   "seconds": 0.86,
+   "channels": 1,
+   "sampleRate": 48000,
+   "sha256": "1e10040573e72acdd0b6ee91eda2809bcf617f6df21ebc55a54b5ea577157f2b",
+   "spec": {
+    "kind": "sfx",
+    "assetId": "stone-sill",
+    "maxDurationS": 2,
+    "brief": "Foley, close microphone, full level, dry. Starts at once with the hit: one heavy egg-sized stone set down on a thick slate slab, a single solid warm knock with a short deep ring, then a small gritty turn as it settles. Final and satisfying. No voice, no music, no hum, no lead-in.",
+    "timedSections": [
+     {
+      "start": 0,
+      "end": 0.7,
+      "description": "one solid warm knock of stone on slate"
+     },
+     {
+      "start": 0.8,
+      "end": 1.6,
+      "description": "a small gritty turn as the stone settles"
+     }
+    ]
+   },
+   "seed": 2740882725,
+   "madeWith": "OpenAI Sound 1.0.24 in Codex 0.177.3",
+   "madeAt": "2026-12-24T04:43:48.129Z"
+  }
+ ]
+}
