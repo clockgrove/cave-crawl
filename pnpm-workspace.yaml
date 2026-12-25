@@ -1,0 +1,7 @@
+minimumReleaseAgeExclude:
+  - "@clockgrove/*"
+  - clockgrove
+# Neither needs its install script: both ship their program in a package of their own.
+allowBuilds:
+  esbuild: false
+  workerd: false
