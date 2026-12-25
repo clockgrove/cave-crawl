@@ -1,0 +1,1 @@
+{"archetype":{"id":"cave.drover-kind","version":1},"capabilities":[],"id":"cave.drover","overrides":[],"placement":{"coordinates":[{"$bigint":"3000"},{"$bigint":"1500"}],"space":{"id":"cave.hut","version":1}},"traits":[]}
