@@ -19,6 +19,7 @@ The cave runs at `https://cave.clockgrove.dev/mcp`, and playing needs no sign-in
 This repository holds everything specific to the cave crawl:
 - [`worlds/cave`](worlds/cave): the humming stone world pack (manifest, resources, scenarios and goldens). Its [README](worlds/cave/README.md) has the map, the points and a walkthrough.
 - `scripts/play-local.mjs`: a scripted client that starts the world locally and plays it to a win.
+- `scripts/play-drover.mjs`: a scripted client that talks to the drover and checks what they know.
 
 The world is pure data: a world pack the engine loads. Engine, runtime, protocol and tool code lives in Clockgrove, never here. Its places, characters, puzzles and lines are original, never copied from a classic adventure.
 

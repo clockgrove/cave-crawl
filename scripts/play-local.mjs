@@ -4,89 +4,17 @@
 // the 12-command win with its Why chain, then every refusal the world produces.
 // Usage: node scripts/play-local.mjs   (exit 0 only when every assertion passes)
 
-import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join, resolve } from "node:path";
-import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { PrivateGameClient } from "@clockgrove/client";
+import { AssertionFailed, check, childEnv, log, packDir, redact, secrets, startWorld, stopWorld } from "./local-world.mjs";
 
-const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const packDir = join(repo, "worlds/cave");
-const READY_DEADLINE_MS = 120_000;
 const RUN_DEADLINE_MS = 300_000;
-const POSTGRES_BIN = "/usr/lib/postgresql/18/bin";
 
 const policy = JSON.parse(readFileSync(join(packDir, "resources/policies/visitors.json"), "utf8"));
 const hum = policy.standingSounds.find((sound) => sound.id === "hum");
 const stoneName = policy.entities.find((entity) => entity.id === hum.entityId).name;
-
-const secrets = new Set();
-const redact = (text) => [...secrets].reduce((out, secret) => out.split(secret).join("<redacted>"), String(text));
-const log = (line = "") => console.log(redact(line));
-
-class AssertionFailed extends Error {}
-function check(condition, message) {
-  if (!condition) throw new AssertionFailed(message);
-}
-
-function onPath(command, path) {
-  return path.split(delimiter).some((dir) => dir && existsSync(join(dir, command)));
-}
-
-function childEnv(stateHome) {
-  const env = { ...process.env, CLOUDFLARE_CF_FETCH_ENABLED: "false", XDG_STATE_HOME: stateHome };
-  if (!onPath("postgres", env.PATH ?? "") && existsSync(POSTGRES_BIN)) {
-    env.PATH = `${POSTGRES_BIN}${delimiter}${env.PATH ?? ""}`;
-  }
-  return env;
-}
-
-// Starts the local world and resolves with its ready line; diagnostics stay in a tail buffer.
-function startWorld(env) {
-  const child = spawn(
-    join(repo, "node_modules/.bin/clockgrove"),
-    ["world", "dev", "--pack", packDir, "--port", "0"],
-    { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] },
-  );
-  const stderrTail = [];
-  createInterface({ input: child.stderr }).on("line", (line) => {
-    stderrTail.push(line);
-    if (stderrTail.length > 40) stderrTail.shift();
-  });
-  const exited = new Promise((done) => child.once("exit", (code, signal) => done({ code, signal })));
-  const ready = new Promise((done, fail) => {
-    const timer = setTimeout(
-      () => fail(new Error(`no clockgrove.world.ready line within ${READY_DEADLINE_MS / 1000} s`)),
-      READY_DEADLINE_MS,
-    );
-    createInterface({ input: child.stdout }).on("line", (line) => {
-      let parsed;
-      try {
-        parsed = JSON.parse(line);
-      } catch {
-        return;
-      }
-      if (parsed?.event !== "clockgrove.world.ready") return;
-      clearTimeout(timer);
-      done(parsed);
-    });
-    exited.then(({ code, signal }) => {
-      clearTimeout(timer);
-      fail(new Error(`world dev exited before ready (code ${code}, signal ${signal})`));
-    });
-  });
-  return { child, ready, exited, stderrTail };
-}
-
-async function stopWorld({ child, exited }) {
-  if (child.exitCode !== null || child.signalCode !== null) return;
-  child.kill("SIGTERM");
-  const timer = setTimeout(() => child.kill("SIGKILL"), 20_000);
-  await exited;
-  clearTimeout(timer);
-}
 
 const describe = (action) =>
   Object.entries(action)
