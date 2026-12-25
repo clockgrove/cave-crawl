@@ -3,7 +3,7 @@
 
 import { appendFileSync } from "node:fs";
 
-const GATEWAY = "https://ai-gateway.vercel.sh";
+const GATEWAY_ORIGIN = "https://ai-gateway.vercel.sh";
 const realFetch = globalThis.fetch;
 let answers = 0;
 
@@ -11,7 +11,7 @@ const text = (content) => (typeof content === "string" ? content : content.map((
 
 globalThis.fetch = async (input, init) => {
   const url = String(input instanceof Request ? input.url : input);
-  if (!url.startsWith(GATEWAY)) return realFetch(input, init);
+  if (new URL(url).origin !== GATEWAY_ORIGIN) return realFetch(input, init);
   const { prompt } = JSON.parse(new TextDecoder().decode(init.body));
   const of = (role) => prompt.filter((message) => message.role === role).map(({ content }) => text(content)).join("\n");
   answers += 1;
