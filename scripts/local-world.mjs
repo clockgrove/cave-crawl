@@ -20,15 +20,10 @@ export function check(condition, message) {
   if (!condition) throw new AssertionFailed(message);
 }
 
-function onPath(command, path) {
-  return path.split(delimiter).some((dir) => dir && existsSync(join(dir, command)));
-}
-
+// A system PostgreSQL 18 goes first on PATH: another copy there may be incomplete.
 export function childEnv(stateHome) {
   const env = { ...process.env, CLOUDFLARE_CF_FETCH_ENABLED: "false", XDG_STATE_HOME: stateHome };
-  if (!onPath("postgres", env.PATH ?? "") && existsSync(POSTGRES_BIN)) {
-    env.PATH = `${POSTGRES_BIN}${delimiter}${env.PATH ?? ""}`;
-  }
+  if (existsSync(POSTGRES_BIN)) env.PATH = `${POSTGRES_BIN}${delimiter}${env.PATH ?? ""}`;
   return env;
 }
 
