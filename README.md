@@ -25,7 +25,7 @@ The world is pure data: a world pack the engine loads. Engine, runtime, protocol
 
 ## Status
 
-Pre-1.0. The humming stone pack exists in `worlds/cave`, and `pnpm check` checks it: the pack check, then the winnability check. CI also checks Git LFS, REUSE and installing the locked packages.
+Pre-1.0. The humming stone pack exists in `worlds/cave`, and `pnpm check` checks it: the pack check, then the winnability check, or the saved wins of a living pack. CI also checks Git LFS, REUSE and installing the locked packages.
 
 ### Play it locally
 
@@ -46,7 +46,7 @@ CI installs with `pnpm install --frozen-lockfile`, so the lockfile must match `p
 
 With no `pnpm` on your `PATH`, run the same commands through Corepack, which Node.js 26 does not include (`npm install -g corepack`): `corepack pnpm install`, then `corepack pnpm check`. Pendulum's install and validation do this.
 
-`pnpm check` runs [`scripts/check-pack.sh`](scripts/check-pack.sh). While `worlds/cave` is absent or empty, it prints `clockgrove: SKIPPED, no world pack yet` and exits 0. A `worlds/cave` that holds files but no `manifest.json` is a broken pack, and the check runs and fails. Otherwise it runs `clockgrove pack check --pack worlds/cave`, then `clockgrove pack winnability --pack worlds/cave`. The winnability check reads how the pack is won from the `game` block of its visitor policy, [`worlds/cave/resources/policies/visitors.json`](worlds/cave/resources/policies/visitors.json).
+`pnpm check` runs [`scripts/check-pack.sh`](scripts/check-pack.sh). While `worlds/cave` is absent or empty, it prints `clockgrove: SKIPPED, no world pack yet` and exits 0. A `worlds/cave` that holds files but no `manifest.json` is a broken pack, and the check runs and fails. Otherwise it runs `clockgrove pack check --pack worlds/cave`, then `clockgrove pack winnability --pack worlds/cave`. For a living pack (`livingOnly` in its visitor policy) it plays the wins saved in `worlds/cave/playtest-goldens` again instead, which needs PostgreSQL 18 ([`scripts/setup-postgres.sh`](scripts/setup-postgres.sh)). The winnability check reads how the pack is won from the `game` block of its visitor policy, [`worlds/cave/resources/policies/visitors.json`](worlds/cave/resources/policies/visitors.json).
 
 A golden mismatch writes `<scenario>.actual.json` beside the golden for review; Git ignores it.
 
