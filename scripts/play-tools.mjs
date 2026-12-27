@@ -1,6 +1,6 @@
 // Plays a local world through the guest play tools of its own /mcp, as a chat app or a texting program does.
-// Why one fetch and no MCP SDK: docs/adr/0001-call-the-play-tools-with-fetch.md.
 
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { check, log, secrets } from "./local-world.mjs";
 
 const RETRIES = 6;
@@ -8,21 +8,18 @@ const RETRIES = 6;
 const describe = ({ kind, ...rest }) => [kind, ...Object.values(rest)].join(" ");
 
 // `program` is the token of a program that plays for guests: it names its own player instead of keeping their token.
-async function callTool(mcpUrl, name, args, program) {
-  const response = await fetch(mcpUrl, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/json, text/event-stream",
-      ...(program && { "clockgrove-program": program }),
-    },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
-  });
-  const body = await response.json();
-  check(response.ok && body.result, `${name}: HTTP ${response.status} ${JSON.stringify(body.error ?? body)}`);
-  const answer = JSON.parse(body.result.content[0].text);
+async function connect(mcpUrl, program) {
+  const client = new Client({ name: "cave-crawl-play-scripts", version: "1.0.0" });
+  const headers = program ? { "clockgrove-program": program } : {};
+  await client.connect(new StreamableHTTPClientTransport(new URL(mcpUrl), { requestInit: { headers } }));
+  return client;
+}
+
+async function callTool(client, name, args) {
+  const result = await client.callTool({ name, arguments: args });
+  const answer = JSON.parse(result.content[0].text);
   if (answer.token) secrets.add(answer.token);
-  check(!body.result.isError, `${name}: ${answer.error} ${answer.reason ?? ""}`);
+  check(!result.isError, `${name}: ${answer.error} ${answer.reason ?? ""}`);
   return answer;
 }
 
@@ -31,7 +28,8 @@ export class Player {
   lines = [];
 
   constructor(ready, label, program) {
-    Object.assign(this, { mcpUrl: ready.mcpUrl, label, program });
+    this.label = label;
+    this.connect = () => (this.client ??= connect(ready.mcpUrl, program));
   }
 
   static async start(ready, label, { program, guest } = {}) {
@@ -44,14 +42,14 @@ export class Player {
   }
 
   async enter(tool, args) {
-    const answer = await callTool(this.mcpUrl, tool, args, this.program);
+    const answer = await callTool(await this.connect(), tool, args);
     check(answer.token && answer.look, `${this.label}: ${tool} gave no token or look`);
     Object.assign(this, { token: answer.token, start: answer, look: answer.look });
     return this;
   }
 
-  call(tool, args = {}) {
-    return callTool(this.mcpUrl, tool, { token: this.token, ...args }, this.program);
+  async call(tool, args = {}) {
+    return callTool(await this.connect(), tool, { token: this.token, ...args });
   }
 
   async act(action) {
