@@ -1,0 +1,176 @@
+{
+  "pack": {
+    "id": "cave.humming-stone",
+    "version": "2.0.0"
+  },
+  "steps": [
+    {
+      "action": {
+        "kind": "pickup",
+        "objectId": "cave.lantern"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "Drover's Hut",
+        "carried": [
+          "lantern"
+        ],
+        "score": 0
+      }
+    },
+    {
+      "action": {
+        "kind": "move",
+        "exit": "north"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "The Rim",
+        "carried": [
+          "lantern"
+        ],
+        "score": 0
+      }
+    },
+    {
+      "action": {
+        "kind": "move",
+        "exit": "down"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "Darkness",
+        "carried": [
+          "lantern"
+        ],
+        "score": 0
+      }
+    },
+    {
+      "action": {
+        "kind": "light",
+        "target": "cave.lantern"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "The Gullet",
+        "carried": [
+          "lantern"
+        ],
+        "score": 1
+      }
+    },
+    {
+      "action": {
+        "kind": "move",
+        "exit": "down"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "The Shingle",
+        "carried": [
+          "lantern"
+        ],
+        "score": 1
+      }
+    },
+    {
+      "action": {
+        "kind": "extinguish",
+        "target": "cave.lantern"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "Darkness",
+        "carried": [
+          "lantern"
+        ],
+        "score": 1
+      }
+    },
+    {
+      "action": {
+        "kind": "listen"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "Darkness",
+        "carried": [
+          "lantern"
+        ],
+        "score": 1
+      }
+    },
+    {
+      "action": {
+        "kind": "pickup",
+        "objectId": "visitor-object-3"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "Darkness",
+        "carried": [
+          "lantern"
+        ],
+        "score": 2
+      }
+    },
+    {
+      "action": {
+        "kind": "move",
+        "exit": "up"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "Darkness",
+        "carried": [
+          "lantern"
+        ],
+        "score": 2
+      }
+    },
+    {
+      "action": {
+        "kind": "move",
+        "exit": "up"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "The Rim",
+        "carried": [
+          "lantern"
+        ],
+        "score": 2
+      }
+    },
+    {
+      "action": {
+        "kind": "move",
+        "exit": "south"
+      },
+      "outcome": "playing",
+      "state": {
+        "place": "Drover's Hut",
+        "carried": [
+          "lantern"
+        ],
+        "score": 2
+      }
+    },
+    {
+      "action": {
+        "kind": "put",
+        "objectId": "visitor-object-3",
+        "containerId": "cave.windowsill"
+      },
+      "outcome": "won",
+      "state": {
+        "place": "Drover's Hut",
+        "carried": [
+          "lantern"
+        ],
+        "score": 3
+      }
+    }
+  ]
+}

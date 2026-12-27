@@ -1,211 +1,220 @@
 #!/usr/bin/env node
-// Serves worlds/cave with the published `clockgrove world dev` and plays it over the
-// private-games protocol through @clockgrove/client: the hum's directions and changes,
-// the 12-command win with its Why chain, then every refusal the world produces.
+// Serves worlds/cave with the published `clockgrove world dev` and plays it through the play tools of its /mcp:
+// the saved 12-command win with its hum changes and score, the same world by text message and with a friend,
+// the candle that burns down, the warning before a fatal step, and the refusals a player meets.
 // Usage: node scripts/play-local.mjs   (exit 0 only when every assertion passes)
 
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PrivateGameClient } from "@clockgrove/client";
+import { decodeCanonicalNode, visitorRequest } from "@clockgrove/client";
 import { AssertionFailed, check, childEnv, log, packDir, redact, secrets, startWorld, stopWorld } from "./local-world.mjs";
+import { drop, go, played, Player, take } from "./play-tools.mjs";
 
 const RUN_DEADLINE_MS = 300_000;
+const read = (path) => JSON.parse(readFileSync(join(packDir, path), "utf8"));
 
-const policy = JSON.parse(readFileSync(join(packDir, "resources/policies/visitors.json"), "utf8"));
-const hum = policy.standingSounds.find((sound) => sound.id === "hum");
-const stoneName = policy.entities.find((entity) => entity.id === hum.entityId).name;
+const policy = read("resources/policies/visitors.json");
+const { steps } = read("playtest-goldens/twelve-commands.json");
+const [hum] = policy.standingSounds;
+const [game] = policy.games ?? [];
+const [ending] = game?.endings ?? [];
+const LANTERN = "cave.lantern";
+const SILL = "cave.windowsill";
+const listen = { kind: "listen" };
+const light = { kind: "light", target: LANTERN };
+const extinguish = { kind: "extinguish", target: LANTERN };
+const putHome = (stone) => ({ kind: "put", objectId: stone, containerId: SILL });
 
-const describe = (action) =>
-  Object.entries(action)
-    .filter(([key]) => key !== "kind")
-    .reduce((text, [, value]) => `${text} ${value}`, action.kind);
+const candle = (player) => player.look.counted?.find(({ id }) => id === LANTERN)?.count;
 
-// One private game, played with the player credential; refusal positions are counted per game.
-class Game {
-  constructor(client, token, ownerToken, label, start) {
-    Object.assign(this, { client, token, ownerToken, label, answer: start, refusals: 0 });
-    this.id = start.gameId;
-    log(`\n== ${label} (game started in ${start.look.name})`);
-  }
-
-  static async start(client, token, ownerToken, label) {
-    const started = await client.start(token);
-    if (started.token) secrets.add(started.token);
-    return new Game(client, started.token ?? token, ownerToken, label, started.answer);
-  }
-
-  handle(name, where = this.answer.look.entities) {
-    const entity = where.find((candidate) => candidate.name === name);
-    check(entity, `${this.label}: no visible "${name}" in ${this.answer.look.name}`);
-    return entity.id;
-  }
-
-  async act(action, note = "") {
-    const before = this.answer.turn;
-    const answer = await this.client.act(this.id, this.token, action);
-    const changes = (answer.changes ?? []).map((change) => `${change.kind}: "${change.text}"`);
-    const status = answer.refusal ? `REFUSED ${answer.refusal.code}: ${answer.refusal.reason}` : "accepted";
-    log(
-      `  ${describe(action).padEnd(34)} ${status} | ${answer.look.name}, turn ${answer.turn}, ` +
-        `score ${answer.score}/${answer.maximumScore ?? "-"}` +
-        (changes.length ? ` | ${changes.join("; ")}` : "") +
-        (note ? ` | ${note}` : ""),
-    );
-    if (answer.refusal) {
-      this.refusals += 1;
-      check(answer.turn === before, `${this.label}: refused ${describe(action)} changed the turn`);
-    } else {
-      check(answer.turn === before + 1, `${this.label}: ${describe(action)} did not advance exactly one turn`);
-      this.answer = answer;
-    }
-    return answer;
-  }
-
-  async accept(action) {
-    const answer = await this.act(action);
-    check(!answer.refusal, `${this.label}: ${describe(action)} was refused (${answer.refusal?.code})`);
-    return answer;
-  }
-
-  async listenFrom(direction) {
-    const answer = await this.accept({ kind: "listen" });
-    const expected = `${hum.description} ${direction}`;
-    check(
-      answer.sounds?.includes(expected),
-      `${this.label}: listening in ${answer.look.name} gave ${JSON.stringify(answer.sounds)}, expected "${expected}"`,
-    );
-  }
-
-  // Asserts the refusal code, then asks Why: the player's read repeats it, the owner's names the rule.
-  async refuse(action, code, where) {
-    const answer = await this.act(action);
-    check(answer.refusal, `${this.label}: ${describe(action)} ${where} was accepted, expected ${code}`);
-    check(answer.refusal.code === code, `${this.label}: ${describe(action)} ${where} gave ${answer.refusal.code}, expected ${code}`);
-    check(answer.refusal.reason.trim() !== "", `${this.label}: ${code} refusal has no reason`);
-    const playerWhy = await this.client.whyRefusal(this.id, this.token, this.refusals);
-    check(playerWhy.refusal?.code === code, `${this.label}: why?refusal=${this.refusals} gave ${playerWhy.refusal?.code}`);
-    const rule = playerWhy.refusal.rule ?? (await this.client.whyRefusal(this.id, this.ownerToken, this.refusals)).refusal?.rule;
-    check(typeof rule === "string" && rule.trim() !== "", `${this.label}: why?refusal=${this.refusals} (${code}) names no rule`);
-    log(`    why: ${code} by rule "${rule}"`);
-    observed.push({ code, rule, where });
-  }
+function heardFrom(player, exit) {
+  const expected = `${hum.description} ${hum.fromByExit[exit]}`;
+  check(
+    player.look.heard?.some(({ text }) => text === expected),
+    `${player.label}: heard ${JSON.stringify(player.look.heard)}, expected "${expected}"`,
+  );
 }
 
-function soundChange(answer, kind) {
-  const text = kind === "sound-stopped" ? hum.stopped : hum.returned;
-  return (answer.changes ?? []).some((change) => change.kind === kind && change.text === text);
+function humChanges(answer, expected, label) {
+  const kinds = answer.items.flatMap(({ change }) => (change ? [change.kind] : []));
+  check(kinds.join() === (expected ?? ""), `${label}: hum changes ${JSON.stringify(kinds)}, expected ${expected ?? "none"}`);
+  if (!expected) return;
+  const text = expected === "sound-stopped" ? hum.stopped : hum.returned;
+  check(answer.perceived.some((line) => line.startsWith(text)), `${label}: ${JSON.stringify(answer.perceived)} lacks "${text}"`);
 }
 
-const observed = [];
-
-async function directions(client, player, owner) {
-  const game = await Game.start(client, player, owner, "Hum directions and changes (separate game)");
-  const lantern = game.handle("lantern");
-  await game.listenFrom("from the north");
-  await game.accept({ kind: "pickup", objectId: lantern });
-  await game.accept({ kind: "move", exit: "north" });
-  await game.listenFrom("from below");
-  await game.accept({ kind: "move", exit: "down" });
-  check(game.answer.look.name !== "The Gullet", "the unlit Gullet should be dark");
-  await game.listenFrom("from below");
-  const lit = await game.accept({ kind: "light", target: lantern });
-  check(soundChange(lit, "sound-stopped"), "lighting the lantern in the Gullet did not report the hum stopping");
-  const dark = await game.accept({ kind: "extinguish", target: lantern });
-  check(soundChange(dark, "sound-returned"), "putting the lantern out in the Gullet did not report the hum returning");
+// The hum's direction and changes, by the way to the Gullet.
+async function directions(ready) {
+  const player = await Player.start(ready, "Hum directions and changes");
+  check(player.look.place.name === "Drover's Hut", `started in ${player.look.place.name}`);
+  check((await player.game()).game.about === game.about, "the game does not tell its opening");
+  heardFrom(player, "north");
+  await player.accept(take(LANTERN));
+  await player.accept(go("north"));
+  heardFrom(player, "down");
+  await player.accept(go("down"));
+  check(player.look.place.name === "Darkness", "the unlit Gullet should be dark");
+  heardFrom(player, "down");
+  humChanges(await player.accept(light), "sound-stopped", "light in the Gullet");
+  humChanges(await player.accept(extinguish), "sound-returned", "dark in the Gullet");
+  return player;
 }
 
-async function win(client, player, owner) {
-  const game = await Game.start(client, player, owner, "The 12-command win");
-  const lantern = game.handle("lantern");
-  const sill = game.handle("sill");
-  let stone;
-  const steps = [
-    () => ({ kind: "pickup", objectId: lantern }),
-    () => ({ kind: "move", exit: "north" }),
-    () => ({ kind: "move", exit: "down" }),
-    () => ({ kind: "light", target: lantern }),
-    () => ({ kind: "move", exit: "down" }),
-    () => ({ kind: "extinguish", target: lantern }),
-    () => ({ kind: "listen" }),
-    () => ({ kind: "pickup", objectId: stone }),
-    () => ({ kind: "move", exit: "up" }),
-    () => ({ kind: "move", exit: "up" }),
-    () => ({ kind: "move", exit: "south" }),
-    () => ({ kind: "put", objectId: stone, containerId: sill }),
-  ];
-  // Expected hum changes by command number; every other command reports none.
+// The saved win's inputs, sent as recorded.
+async function win(ready, label, options) {
+  let player = await Player.start(ready, label, options);
   const expectedChanges = { 4: "sound-stopped", 6: "sound-returned", 10: "sound-stopped" };
-  const expectedScore = { 4: 1, 8: 2, 12: 3 };
-  let score = 0;
-  for (const [index, step] of steps.entries()) {
+  check(steps.length === 12, `the saved win has ${steps.length} commands, expected 12`);
+  for (const [index, { action, state, outcome }] of steps.entries()) {
     const number = index + 1;
-    const answer = await game.accept(step());
-    if (number === 7) stone = game.handle(stoneName, answer.found ?? []);
-    const kind = expectedChanges[number];
-    check(
-      kind ? soundChange(answer, kind) && answer.changes.length === 1 : !answer.changes?.length,
-      `command ${number}: hum changes ${JSON.stringify(answer.changes ?? [])}, expected ${kind ?? "none"}`,
-    );
-    score = expectedScore[number] ?? score;
-    check(answer.score === score, `command ${number}: score ${answer.score}, expected ${score}`);
-    check(answer.outcome === (number === 12 ? "won" : "playing"), `command ${number}: outcome ${answer.outcome}`);
+    const answer = await player.accept(played(action));
+    humChanges(answer, expectedChanges[number], `${label}, command ${number}`);
+    const { me } = await player.game();
+    check(me.score === state.score, `${label}, command ${number}: score ${me.score}, expected ${state.score}`);
+    check((me.result === "win") === (outcome === "won"), `${label}, command ${number}: result ${me.result}`);
+    if (action.kind === "listen") {
+      const found = JSON.stringify(answer.outcome.found);
+      check(found?.includes("humming stone"), `${label}: listening in the dark found ${found}`);
+    }
+    // A texting program that restarts keeps no token: its own name for the player brings the same one back.
+    if (options?.guest && number === 6) {
+      const { personaId } = player.start;
+      const back = new Player(ready, `${label}, after a restart`, options.program);
+      back.lines = player.lines;
+      await back.enter("play_join", { guest: options.guest, worldId: player.start.world.worldId });
+      check(back.start.personaId === personaId, `${label}: came back as someone else`);
+      player = back;
+    }
   }
-  check(game.answer.maximumScore === 3, `maximumScore ${game.answer.maximumScore}, expected 3`);
-  const scored = await client.score(game.id, game.token);
-  check(scored.score === 3 && scored.maximumScore === 3, `GET score gave ${scored.score}/${scored.maximumScore}`);
-
-  log("  Why the score:");
-  const why = await client.whyScore(game.id, game.token);
-  const causes = { "sound-stopped": "light", pickup: "pickup", put: "put" };
-  check(why.points.length === 3, `why-score lists ${why.points.length} points, expected 3`);
-  for (const point of why.points) {
-    const { event, cause } = await client.whyEvent(game.id, game.token, point.cause);
-    const action = event.kind === "action" ? event : cause;
-    check(action?.kind === "action", `point at ${point.cause} (${point.event.kind}) leads to no action`);
-    check(
-      action.action.kind === causes[point.event.kind],
-      `point at ${point.cause} (${point.event.kind}) caused by ${action.action.kind}, expected ${causes[point.event.kind]}`,
-    );
-    log(`    point for ${point.event.kind} at ${point.cause} <- ${describe(action.action)} in ${action.place}`);
-  }
-  // The owner's call log names the winning command and the point it completed; this pack wins
-  // on points, so the call carries no "win" rule (that is set only for a direct-event win).
-  const { calls } = await client.calls(game.id, owner, { after: 0, limit: 100 });
-  const winning = calls.find((call) => call.outcome === "won");
-  check(winning, "the owner's call log has no winning call");
-  check(winning.journalPosition !== null && winning.points.includes("home"), `winning call awarded ${winning.points}`);
-  const { event: winEvent } = await client.whyEvent(game.id, game.token, winning.journalPosition);
-  check(winEvent.kind === "action" && winEvent.action.kind === "put", `the win at ${winning.journalPosition} is ${winEvent.kind}`);
-  log(`    win <- ${describe(winEvent.action)} at ${winning.journalPosition} completing point ${winning.points.join(", ")}`);
-
-  log("  After the win:");
-  await game.refuse({ kind: "listen" }, "won", "after the win");
+  const { ending: ended, says, me } = await player.game();
+  check(ended === ending.id && says === ending.says, `ended with ${ended}: ${says}`);
+  check(me.score === game.score.points.length && me.score === 3, `final score ${me.score}, expected 3 of 3`);
+  const { events } = await player.call("play_why");
+  check(events.some(({ text }) => text === ending.says), "play_why does not tell the ending");
+  await player.refuse(listen, "world-over", "after the win");
+  return player;
 }
 
-async function refusals(client, player, owner) {
-  const game = await Game.start(client, player, owner, "Every refusal");
-  const lantern = game.handle("lantern");
-  const sill = game.handle("sill");
-  await game.refuse({ kind: "move", exit: "west" }, "no-exit", "west from the Hut");
-  await game.refuse({ kind: "drop", objectId: lantern }, "not-held", "drop the lantern before taking it");
-  await game.refuse({ kind: "pickup", objectId: sill }, "anchored", "take the sill");
-  await game.refuse({ kind: "pickup", objectId: stoneName }, "unknown-target", "take the stone before it is found");
-  await game.refuse({ kind: "light", target: sill }, "not-light", "light the sill");
-  await game.refuse({ kind: "use", toolId: lantern, targetId: sill, use: "open" }, "tool-unsupported", "open the sill with the lantern");
-  await game.refuse({ kind: "use", toolId: lantern, targetId: lantern, use: "open" }, "same-object", "use the lantern on itself");
-  await game.accept({ kind: "pickup", objectId: lantern });
-  await game.refuse({ kind: "pickup", objectId: lantern }, "wrong-placement", "take the lantern again");
-  await game.refuse({ kind: "put", objectId: lantern, containerId: lantern }, "inaccessible", "put the lantern in itself");
-  await game.accept({ kind: "move", exit: "north" });
-  await game.accept({ kind: "move", exit: "down" });
-  await game.refuse({ kind: "move", exit: "down" }, "too-dark", "down from the unlit Gullet");
-  await game.accept({ kind: "light", target: lantern });
-  await game.accept({ kind: "move", exit: "down" });
-  await game.refuse({ kind: "listen" }, "state-condition", "listen on the lit Shingle");
-  await game.refuse({ kind: "pickup", objectId: game.handle("pebbles") }, "group", "take a pebble in the light");
-  await game.accept({ kind: "extinguish", target: lantern });
-  await game.refuse({ kind: "pickup", objectId: "pebbles" }, "anchored", "take the pebbles in the dark");
+// The hush point follows the lantern: one left burning in the Hut lights nothing below, and the hum goes on.
+async function lanternLeftBehind(ready) {
+  const player = await Player.start(ready, "The lantern left burning in the Hut");
+  const scored = async (expected, where) => {
+    const { me } = await player.game();
+    check(me.score === expected, `${player.label}: score ${me.score} ${where}, expected ${expected}`);
+  };
+  await player.accept(light);
+  await player.accept(go("north"));
+  await player.accept(go("down"));
+  check(player.look.place.name === "Darkness", "the Gullet should be dark with the lantern in the Hut");
+  heardFrom(player, "down");
+  await scored(0, "in the dark Gullet");
+  // Carried down alight, the same lantern stops the hum and earns the point.
+  for (const act of [go("up"), go("south"), take(LANTERN), go("north")]) await player.accept(act);
+  await scored(0, "on the Rim with the lit lantern");
+  humChanges(await player.accept(go("down")), "sound-stopped", "the lit lantern carried into the Gullet");
+  await scored(1, "in the lit Gullet");
+  return player;
+}
+
+// A friend comes in by the invitation; whoever sets the stone on the sill wins for both.
+async function together(ready) {
+  const player = await Player.start(ready, "Two players");
+  const friend = await Player.join(ready, "Two players, the friend", player.start.invitation);
+  friend.lines = player.lines;
+  await player.accept(take(LANTERN));
+  for (const one of [player, friend]) await one.accept(go("north"));
+  for (const one of [player, friend]) await one.accept(go("down"));
+  await player.accept(light);
+  await friend.accept(go("down"));
+  await player.accept(extinguish);
+  const { outcome } = await friend.accept(listen);
+  const stone = outcome.found[0].id;
+  await friend.accept(take(stone));
+  for (const exit of ["up", "up", "south"]) await friend.accept(go(exit));
+  await friend.accept(putHome(stone));
+  for (const one of [player, friend]) {
+    const { me } = await one.game();
+    check(me.result === "win", `${one.label}: ${me.result}, expected a win`);
+  }
+  return player;
+}
+
+// The client has no call for a body's own care, so this sends the command its visitorRequest builds.
+async function care(ready, player, payload) {
+  const post = async (path, body) => {
+    const response = await fetch(`${ready.origin}/v1/runtime/${path}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${player.token}`, "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return response.json();
+  };
+  const scope = player.start.world;
+  const context = await post("visitors/context", { version: 1, ...scope });
+  const { commandId, body } = visitorRequest(scope, context, { kind: "care", ...payload });
+  const answer = decodeCanonicalNode(await post("commands", body));
+  const { refusal } = answer.value ?? {};
+  player.lines.push(`  care ${JSON.stringify(payload.action)} ${refusal ? `refused ${refusal.code} ${refusal.reason}` : answer.outcome}`);
+  return { commandId, refusal };
+}
+
+// Waiting out the candle also leaves the body at zero health, so one long wait shows both.
+async function burnOut(ready) {
+  const player = await Player.start(ready, "The candle and the fatal step");
+  const fatal = { action: { kind: "fatal", agree: ["harm", "fatal"] } };
+  const early = await care(ready, player, fatal);
+  check(early.refusal?.code === "not-fatal", `a well body could die: ${early.refusal?.code}`);
+  await player.accept(take(LANTERN));
+  const full = candle(player);
+  await player.accept(light);
+  await player.accept({ kind: "sleep", minutes: 2 });
+  check(candle(player) === full - 2, `two minutes alight left ${candle(player)} of ${full}`);
+  await player.accept(extinguish);
+  await player.accept({ kind: "sleep", minutes: 2 });
+  check(candle(player) === full - 2, `the candle burned down unlit, to ${candle(player)}`);
+  await player.accept(light);
+  await player.accept({ kind: "sleep", minutes: 110 });
+  check(candle(player) === 0, `the candle has ${candle(player)} left`);
+  await player.refuse(light, "state-condition", "with the candle gone");
+
+  const unagreed = await care(ready, player, { action: { kind: "fatal", agree: ["harm"] } });
+  check(unagreed.refusal?.code === "no-consent", `death without agreeing to it gave ${unagreed.refusal?.code}`);
+  const warned = await care(ready, player, fatal);
+  check(warned.refusal?.code === "confirmation-required", `the fatal step gave ${warned.refusal?.code}, expected a warning`);
+  await player.accept(listen);
+  const stale = await care(ready, player, { ...fatal, confirmCommandId: warned.commandId });
+  check(stale.refusal, "a warning from before the last act still let the body die");
+  const again = await care(ready, player, fatal);
+  const died = await care(ready, player, { ...fatal, confirmCommandId: again.commandId });
+  check(!died.refusal, `the confirmed fatal step was refused: ${died.refusal?.code}`);
+  await player.refuse(go("north"), "policy-denied", "after dying");
+  return player;
+}
+
+async function refusals(ready) {
+  const player = await Player.start(ready, "Refusals");
+  const use = (targetId) => ({ kind: "use", toolId: LANTERN, targetId, use: "open" });
+  await player.refuse(go("west"), "no-exit", "from the Hut");
+  await player.refuse(drop(LANTERN), "not-held", "before taking it");
+  await player.refuse(take(SILL), "anchored", "in the Hut");
+  await player.refuse(take("humming stone"), "unknown-target", "before finding it");
+  await player.refuse({ kind: "light", target: SILL }, "not-light", "in the Hut");
+  await player.accept(take(LANTERN));
+  await player.refuse(use(SILL), "tool-unsupported", "with the lantern");
+  await player.refuse(use(LANTERN), "same-object", "with itself");
+  await player.refuse(take(LANTERN), "wrong-placement", "again");
+  await player.refuse({ kind: "put", objectId: LANTERN, containerId: LANTERN }, "inaccessible", "in itself");
+  await player.accept(go("north"));
+  await player.accept(go("down"));
+  await player.refuse(go("down"), "too-dark", "from the unlit Gullet");
+  await player.accept(light);
+  await player.accept(go("down"));
+  const lit = await player.refuse(listen, "state-condition", "on the lit Shingle");
+  check(lit.reason === policy.stateConditions[0].reason, `listening in the light says "${lit.reason}"`);
+  const pebbles = player.look.things.find(({ name }) => name === "pebbles");
+  await player.refuse(take(pebbles.id), "group", "in the light");
+  return player;
 }
 
 async function main() {
@@ -220,13 +229,21 @@ async function main() {
     const ready = await world.ready;
     for (const role of [ready.owner, ready.player]) if (role?.credential) secrets.add(role.credential);
     log(`World "${ready.pack?.id}" ready at ${ready.origin}`);
-    const client = new PrivateGameClient(ready.origin);
-    await directions(client, ready.player.credential, ready.owner.credential);
-    await win(client, ready.player.credential, ready.owner.credential);
-    await refusals(client, ready.player.credential, ready.owner.credential);
-    log(`\nRefusals: ${observed.map(({ code, rule }) => `${code} ("${rule}")`).join(", ")}`);
-    log("Not produced by any action tried: unavailable");
-    log("PASS: hum directions, 12-command win with score 3/3 and its Why chain, every refusal with its rule");
+    // Each scene has a private world of its own. The local world trusts its owner's credential as a program's.
+    const scenes = await Promise.allSettled([
+      win(ready, "The 12-command win in an AI app"),
+      win(ready, "The 12-command win by text message", { program: ready.owner.credential, guest: "texter-1" }),
+      directions(ready),
+      lanternLeftBehind(ready),
+      together(ready),
+      burnOut(ready),
+      refusals(ready),
+    ]);
+    for (const { value } of scenes) value?.print();
+    const failed = scenes.filter(({ status }) => status === "rejected");
+    for (const { reason } of failed.slice(1)) console.error(redact(`FAILED: ${reason?.message ?? reason}`));
+    if (failed.length) throw failed[0].reason;
+    log("\nPASS: the saved win for 3 of 3 in an AI app and by text message, two players, the candle, the fatal step and the refusals");
     return 0;
   } catch (error) {
     const message = error instanceof AssertionFailed ? error.message : error?.stack ?? error;
