@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="120" height="120" alt="A small mole with a leaf for a hat, holding up a lantern">
+
 # The cave crawl
 
 The cave crawl is an original text adventure world for [Clockgrove](https://github.com/clockgrove/clockgrove), the engine for persistent, living worlds. You play it in words: tell Claude "go down" and the lantern light shrinks to a circle on wet stone. Somewhere ahead water drips, and somewhere below, something hums. People and AI agents play it alike, over the world's own MCP server.
