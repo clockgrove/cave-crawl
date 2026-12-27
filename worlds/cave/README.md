@@ -40,7 +40,7 @@ There is nothing to drink here. After about an hour your body grows thirsty and 
 
 There are three points, for a score of 3 of 3. The stone on the sill wins, for both players if there are two:
 
-- **hush**: light the lantern in the Gullet or the Shingle, which stops the hum.
+- **hush**: be in the Gullet or the Shingle with the lit lantern there, which stops the hum. A lantern left burning elsewhere earns nothing.
 - **stone**: take the humming stone.
 - **home**: put the stone on the sill.
 
@@ -121,7 +121,7 @@ Version 1 was a private game. Version 2 plays as a private world on Clockgrove's
 | The opening is what the game says about itself (`play_games`), word for word. | A living world has no opening text of its own. |
 | The lantern's description ends "About sixty minutes of candle.", and it burns down. | The candle is a counted amount now, as this version declares. |
 | A changed hum also says why, such as "Why? light", with the act's id. | The living path names the act behind each change. |
-| hush counts the lit lantern in the Gullet or the Shingle, not hearing the hum stop. It still comes on command 4. | A living game's points read the world's state, and no condition names a sound. |
+| hush counts being in the Gullet or the Shingle with the lit lantern in either, not hearing the hum stop. It still comes on command 4. | A living game's points read the world's state, and no condition names a sound. |
 | The win says "The stone lies on the sill, and the hill rests." | A living game's ending must say something. |
 | After the win, commands are refused `world-over`, not `won`. | The ending stops the whole world. |
 | In the saved win, steps 8 to 11 no longer name the humming stone among what is carried. | A living look lists what you carry by id. The answer to listening names the stone, and the replay does not read names from there. |

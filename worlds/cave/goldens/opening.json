@@ -2,18 +2,18 @@
   "artifact": {
     "assetManifestHash": "b2777dc88e82fa7bf3ce0513c4eb3bcdfa9151c0ba90c288f32e6e51d3d5c3c6",
     "buildToolVersion": "clockgrove-world-pack-sdk@0.1.0",
-    "contentHash": "6ac4ee73e6b255913fe86e2e70e161da930644a1daeb2b2fa2d5cb4b595867fa",
+    "contentHash": "08efc1e3b1a5091a2ac3596285f0d3f1295f0c462216fcb18d7886d53ce3b166",
     "engineCompatibility": ">=1.0.0 <2.0.0",
     "migrationSetHash": "5a49b0e503fc168120bdc07d486689582e8a65170777aeb88405676b2ba64c34",
     "packId": "cave.humming-stone",
-    "resourceManifestHash": "1fe4cb1e83a5193a8b64b6fc699098953ad9e0c9234b3165240171bcf10040d6",
+    "resourceManifestHash": "e17aa32d263f345ff5743b3d35c424c33cace1a334924ee21c9c126e225e0039",
     "version": "2.0.0"
   },
   "fields": {
-    "artifact": "b72bc6cc373aa03847709054d8beab79c9aeeb08071abb7e84ce8b4dd40b445e",
+    "artifact": "d07709aa71b85b43146b1d92947c56844352f05aca0ae9b7eaeb40869d98a3d7",
     "assertions": "ca4f464f643558ba87cb620966944a9990495fa268dcb834eed40f82192209a3",
     "equivalences": "377a0f672f66d9c1f778275404da357c06dc59f7c06c3f31d82b864cd366bdb8",
-    "genesis": "ab3a31059f49de3716f22cf89adb180084b666e69d0c383ec011c7a703d87de1",
+    "genesis": "1c7ec1f4fcd6d5d005cd3159777b73e4233c02884a34885ced52bd337a28281f",
     "kind": "368de4b2874c2e3b99acf87d23ae7731e8f02a473b15fa050450467a95a50d56",
     "pack": "c30a05cb34c4ffea14493c2d50d2f428b8ec9fa9f7a6f2b08264c4b623fc0667",
     "prng": "f7b563cc4b41dd050df1748422a00c93b04ae223e33dc841178541658fae2e3f",
@@ -62,7 +62,7 @@
       }
     }
   ],
-  "sha256": "34432416ba9cec5f9b02410e1fc860437790fc85ed2dd7647bade586af7b381b",
+  "sha256": "63d410c3036da9559ae2d78237c6663ecb1c5d26810248a091cd55332b2cb7a1",
   "size": 12827,
   "version": 2
 }

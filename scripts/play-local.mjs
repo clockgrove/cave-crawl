@@ -96,6 +96,27 @@ async function win(ready, label, options) {
   return player;
 }
 
+// The hush point follows the lantern: one left burning in the Hut lights nothing below, and the hum goes on.
+async function lanternLeftBehind(ready) {
+  const player = await Player.start(ready, "The lantern left burning in the Hut");
+  const scored = async (expected, where) => {
+    const { me } = await player.game();
+    check(me.score === expected, `${player.label}: score ${me.score} ${where}, expected ${expected}`);
+  };
+  await player.accept(light);
+  await player.accept(go("north"));
+  await player.accept(go("down"));
+  check(player.look.place.name === "Darkness", "the Gullet should be dark with the lantern in the Hut");
+  heardFrom(player, "down");
+  await scored(0, "in the dark Gullet");
+  // Carried down alight, the same lantern stops the hum and earns the point.
+  for (const act of [go("up"), go("south"), take(LANTERN), go("north")]) await player.accept(act);
+  await scored(0, "on the Rim with the lit lantern");
+  humChanges(await player.accept(go("down")), "sound-stopped", "the lit lantern carried into the Gullet");
+  await scored(1, "in the lit Gullet");
+  return player;
+}
+
 // A friend comes in by the invitation; whoever sets the stone on the sill wins for both.
 async function together(ready) {
   const player = await Player.start(ready, "Two players");
@@ -213,6 +234,7 @@ async function main() {
       win(ready, "The 12-command win in an AI app"),
       win(ready, "The 12-command win by text message", { program: ready.owner.credential, guest: "texter-1" }),
       directions(ready),
+      lanternLeftBehind(ready),
       together(ready),
       burnOut(ready),
       refusals(ready),
