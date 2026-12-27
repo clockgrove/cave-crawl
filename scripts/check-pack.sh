@@ -47,4 +47,16 @@ echo "clockgrove: $pin_file and $deploy_workflow match clockgrove@$version ($rev
 # The optional Cloudflare geolocation fetch is off: the check makes no network call.
 export CLOUDFLARE_CF_FETCH_ENABLED=false
 "$clockgrove" pack check --pack "$pack"
-"$clockgrove" pack winnability --pack "$pack"
+# A living pack is won in a running world, through acts `pack winnability` doesn't try, so its saved wins
+# (worlds/cave/playtest-goldens) are played again instead. That needs PostgreSQL 18: scripts/setup-postgres.sh.
+living="$(node -p 'JSON.parse(fs.readFileSync(process.argv[1], "utf8")).livingOnly === true' "$pack/resources/policies/visitors.json")"
+if [[ "$living" == true ]]; then
+  if ! compgen -G "$pack/playtest-goldens/*.json" > /dev/null; then
+    echo "clockgrove: a living pack needs a saved win in $pack/playtest-goldens" >&2
+    exit 1
+  fi
+  if [[ -d /usr/lib/postgresql/18/bin ]]; then export PATH="/usr/lib/postgresql/18/bin:$PATH"; fi
+  "$clockgrove" world playtest replay --pack "$pack"
+else
+  "$clockgrove" pack winnability --pack "$pack"
+fi
