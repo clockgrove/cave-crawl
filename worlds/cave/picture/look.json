@@ -1,0 +1,127 @@
+{
+  "kind": "card",
+  "style": "A bold hand-cut block print. Heavy carved black shapes with visible gouge marks, crisp edges, slightly misregistered layers of only three inks on rough cream paper: soot black, cold slate blue and lantern orange. Strong silhouettes, high contrast, large simple areas that read at phone size.",
+  "size": [1024, 1024],
+  "tile": [1024, 1024],
+  "token": [300, 300],
+  "sign": [1024, 2048],
+  "places": {
+    "Drover's Hut": {
+      "short": "Drover's Hut",
+      "sign": "scene.hut"
+    },
+    "The Rim": {
+      "short": "The Rim",
+      "sign": "scene.rim"
+    },
+    "The Gullet": {
+      "short": "The Gullet",
+      "sign": "scene.gullet"
+    },
+    "The Shingle": {
+      "short": "The Shingle",
+      "sign": "scene.shingle"
+    },
+    "Darkness": {
+      "short": "Darkness",
+      "sign": "scene.dark"
+    }
+  },
+  "slots": {
+    "you": [0, 0],
+    "things": [
+      [0, 150],
+      [-300, 330],
+      [-60, 330]
+    ],
+    "people": [],
+    "carried": []
+  },
+  "pieces": {
+    "new": "pieces/new.svg",
+    "person.inhabitant": "pieces/person-inhabitant.svg",
+    "person.visitor": "pieces/person-visitor.svg",
+    "place.dark": "pieces/place-dark.svg",
+    "place.daylight": "pieces/place-daylight.svg",
+    "place.lantern": "pieces/place-lantern.svg",
+    "place.near": "pieces/place-near.svg",
+    "scene.dark": "pieces/scene-dark.svg",
+    "scene.gullet": "pieces/scene-gullet.svg",
+    "scene.hut": "pieces/scene-hut.svg",
+    "scene.rim": "pieces/scene-rim.svg",
+    "scene.shingle": "pieces/scene-shingle.svg",
+    "thing": "pieces/thing.svg",
+    "thing.lit": "pieces/lantern-lit.svg",
+    "you": "pieces/you.svg",
+    "thing:cave.lantern": "pieces/lantern.svg",
+    "thing:cave.windowsill": "pieces/sill.svg",
+    "thing:visitor-object-3": "pieces/stone.svg",
+    "thing:visitor-group-2": "pieces/pebbles.svg"
+  },
+  "radio": {
+    "narrator": {
+      "model": "google/gemini-3.8-flash-tts",
+      "voice": "Charon",
+      "delivery": "a weathered storyteller by a fire, low and dry",
+      "dark": "quiet and close, unhurried, slightly wary",
+      "stopped": "suddenly hushed, dry, letting the silence sit"
+    },
+    "voices": {
+      "Corrie Tarrow": {
+        "model": "google/gemini-3.8-flash-tts",
+        "voice": "Charon",
+        "delivery": "an old drover on a low stool, slow and kind, plain words with a dry turn",
+        "dark": "low, near at hand"
+      }
+    },
+    "inhabitant": {
+      "model": "google/gemini-3.8-flash-tts",
+      "voice": "Charon",
+      "delivery": "a plain hill voice, slow and even"
+    },
+    "visitor": {
+      "model": "google/gemini-3.8-flash-tts",
+      "voice": "Charon",
+      "delivery": "a fellow traveller, brisk and near, a little out of breath"
+    },
+    "places": {
+      "Drover's Hut": {
+        "ambience": "quiet-hut"
+      },
+      "The Rim": {
+        "ambience": "wind-in-the-heather"
+      },
+      "The Gullet": {
+        "ambience": "ticking-water"
+      },
+      "The Shingle": {
+        "ambience": "clicking-shingle",
+        "floor": "shingle"
+      }
+    },
+    "sounds": {
+      "You hear a low, steady hum": "low-steady-hum"
+    },
+    "acts": {
+      "pickup": {
+        "cave.lantern": "lantern-taken",
+        "visitor-object-3": "stone-taken"
+      },
+      "light": {
+        "cave.lantern": "lantern-lit"
+      },
+      "extinguish": {
+        "cave.lantern": "lantern-put-out"
+      },
+      "put": {
+        "visitor-object-3": "stone-on-the-sill"
+      }
+    },
+    "ways": {
+      "up": "climb",
+      "down": "climb",
+      "north": "footsteps.dark",
+      "south": "footsteps.dark"
+    }
+  }
+}
