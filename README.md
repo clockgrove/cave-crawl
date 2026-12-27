@@ -16,6 +16,8 @@ The first world is **the humming stone**, Layer 0 of the cave: go into the dark 
 
 The cave runs at `https://cave.clockgrove.dev/mcp`, and playing needs no sign-in. Add it to the Claude app as a custom connector with [this link](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Clockgrove%20Cave&connectorUrl=https%3A%2F%2Fcave.clockgrove.dev%2Fmcp), which fills in the name and URL. Then open a chat and say "start a game in the cave". You get a cave of your own, and can ask for an invitation to bring one friend in. Claude plays through the world's play tools: `play_start` begins, `play_look` and `play_act` play, and `play_games` tells the score.
 
+You can see and hear it too. Say "show me pictures and play the sound", and each turn brings a block print of what you can see and a short radio play of what you hear: the hum from the north, then from below, stopping dead when you light the lantern. The sounds, the voice and the radio plays are AI-made. The words never wait for either, and the cave plays the same without them.
+
 A texting program plays the same cave through the same tools, with the same words and the same way to win. It names each player with `guest`, so it keeps no player's token ([programs](https://github.com/clockgrove/clockgrove/blob/main/docs/protocols/mcp/guest-play.md#programs)). The world must trust that program's token: `authentication.trustedIssuers` in [`production.json`](worlds/cave/deploy/environments/production.json) lists who issues them, and is empty today.
 
 ## What's here
@@ -24,6 +26,7 @@ This repository holds everything specific to the cave crawl:
 - [`worlds/cave`](worlds/cave): the humming stone world pack (manifest, resources, scenarios and goldens). Its [README](worlds/cave/README.md) has the map, the points and a walkthrough.
 - `scripts/play-local.mjs`: a scripted client that starts the world locally and plays it to a win, as an AI app and as a texting program.
 - `scripts/play-drover.mjs`: a scripted client that talks to the drover and checks what they know.
+- `scripts/check-media.mjs`: plays the cave with pictures and sound on and compares each turn's with its words. It runs the engine's own media desk (`scripts/local-desk.mjs`) with a stand-in for its models (`scripts/stand-in-voice.mjs`), so it needs no key and spends nothing.
 
 The world is pure data: a world pack the engine loads. Engine, runtime, protocol and tool code lives in Clockgrove, never here. Its places, characters, puzzles and lines are original, never copied from a classic adventure.
 
