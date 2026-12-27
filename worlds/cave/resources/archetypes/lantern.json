@@ -1,1 +1,1 @@
-{"components":{"clockgrove.containment":{"state":{"capacity":1,"kind":"object"},"type":"clockgrove.containment","version":1}},"id":"cave.lantern-kind","traits":[],"version":1}
+{"components":{"clockgrove.containment":{"state":{"capacity":1,"kind":"object"},"type":"clockgrove.containment","version":1},"clockgrove.resource":{"state":{"kind":"candle","quantity":60},"type":"clockgrove.resource","version":1}},"id":"cave.lantern-kind","traits":[],"version":1}
