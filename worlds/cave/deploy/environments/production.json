@@ -19,7 +19,8 @@
     "buckets": {
       "artifacts": "clockgrove-cave-humming-stone--production--artifacts",
       "assets": "clockgrove-cave-humming-stone--production--assets",
-      "backups": "clockgrove-cave-humming-stone--production--backups"
+      "backups": "clockgrove-cave-humming-stone--production--backups",
+      "mediaDesk": "clockgrove-cave-humming-stone--production--media"
     },
     "hyperdrive": "clockgrove-cave-humming-stone--production--postgres",
     "analytics": "clockgrove-cave-humming-stone--production--metrics",
@@ -71,6 +72,17 @@
   "moderationJudge": {
     "modelAlias": "operator.moderation",
     "model": "perplexity/pplx-decider-v1.2"
+  },
+  "mediaDesk": {
+    "parts": ["pictures", "making"],
+    "budgetMicrousd": 20000000,
+    "making": {
+      "painter": { "model": "openai/gpt-image-2.6-sunburst", "maxMicrousd": 200000 },
+      "sound": { "model": "elevenlabs/eleven-text-to-sound-v3", "maxMicrousd": 50000 },
+      "reader": { "maxMicrousd": 5000 },
+      "speech": { "maxMicrousd": 20000 },
+      "check": { "maxMicrousd": 544 }
+    }
   },
   "authentication": {
     "providerEnvironment": "production",
