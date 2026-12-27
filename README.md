@@ -12,30 +12,32 @@ The first world is **the humming stone**, Layer 0 of the cave: go into the dark 
 
 ## Play it in Claude
 
-The cave runs at `https://cave.clockgrove.dev/mcp`, and playing needs no sign-in. Add it to the Claude app as a custom connector with [this link](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Clockgrove%20Cave&connectorUrl=https%3A%2F%2Fcave.clockgrove.dev%2Fmcp), which fills in the name and URL. Then open a chat and say "start a game in the cave". Claude plays through three tools: `start_game`, `look` and `act`.
+The cave runs at `https://cave.clockgrove.dev/mcp`, and playing needs no sign-in. Add it to the Claude app as a custom connector with [this link](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Clockgrove%20Cave&connectorUrl=https%3A%2F%2Fcave.clockgrove.dev%2Fmcp), which fills in the name and URL. Then open a chat and say "start a game in the cave". You get a cave of your own, and can ask for an invitation to bring one friend in. Claude plays through the world's play tools: `play_start` begins, `play_look` and `play_act` play, and `play_games` tells the score.
+
+A texting program plays the same cave through the same tools, with the same words and the same way to win. It names each player with `guest`, so it keeps no player's token ([programs](https://github.com/clockgrove/clockgrove/blob/main/docs/protocols/mcp/guest-play.md#programs)). The world must trust that program's token: `authentication.trustedIssuers` in [`production.json`](worlds/cave/deploy/environments/production.json) lists who issues them, and is empty today.
 
 ## What's here
 
 This repository holds everything specific to the cave crawl:
 - [`worlds/cave`](worlds/cave): the humming stone world pack (manifest, resources, scenarios and goldens). Its [README](worlds/cave/README.md) has the map, the points and a walkthrough.
-- `scripts/play-local.mjs`: a scripted client that starts the world locally and plays it to a win.
+- `scripts/play-local.mjs`: a scripted client that starts the world locally and plays it to a win, as an AI app and as a texting program.
 - `scripts/play-drover.mjs`: a scripted client that talks to the drover and checks what they know.
 
 The world is pure data: a world pack the engine loads. Engine, runtime, protocol and tool code lives in Clockgrove, never here. Its places, characters, puzzles and lines are original, never copied from a classic adventure.
 
 ## Status
 
-Pre-1.0. The humming stone pack exists in `worlds/cave`, and `pnpm check` checks it: the pack check, then the winnability check, or the saved wins of a living pack. CI also checks Git LFS, REUSE and installing the locked packages.
+Pre-1.0. The humming stone pack exists in `worlds/cave`, and `pnpm check` checks it: the pack check, then its saved wins, played again in a running world. CI also checks Git LFS, REUSE and installing the locked packages.
 
 ### Play it locally
 
-You need PostgreSQL 18 with pgvector. `node scripts/play-local.mjs` plays the walkthrough and checks the win. To play by hand, run `pnpm exec clockgrove world dev --pack worlds/cave --port 0`; its `clockgrove.world.ready` line holds the origin and the player credential, which you keep private.
+You need PostgreSQL 18 with pgvector. `node scripts/play-local.mjs` plays the walkthrough and checks the win. To play by hand, run `pnpm exec clockgrove world dev --pack worlds/cave --port 0` and add the `mcpUrl` of its `clockgrove.world.ready` line to an AI app on the same machine. That line also holds credentials, which you keep private.
 
 ## Checking the pack against Clockgrove
 
 The cave crawl uses Clockgrove like any third party: from its published npm packages. [`package.json`](package.json) names `clockgrove` and its required peer `wrangler` at exact versions, and [`pnpm-lock.yaml`](pnpm-lock.yaml) locks them. CI's required `ci` check, Pendulum's validation and a local run all use the same command.
 
-From a fresh clone you need only Node.js 26.15.0 or later ([`mise.toml`](mise.toml) pins it) and pnpm, the version in `packageManager`:
+From a fresh clone you need Node.js 26.15.0 or later ([`mise.toml`](mise.toml) pins it), pnpm, the version in `packageManager`, and PostgreSQL 18 with pgvector ([`scripts/setup-postgres.sh`](scripts/setup-postgres.sh)):
 
 ```sh
 pnpm install
@@ -46,7 +48,7 @@ CI installs with `pnpm install --frozen-lockfile`, so the lockfile must match `p
 
 With no `pnpm` on your `PATH`, run the same commands through Corepack, which Node.js 26 does not include (`npm install -g corepack`): `corepack pnpm install`, then `corepack pnpm check`. Pendulum's install and validation do this.
 
-`pnpm check` runs [`scripts/check-pack.sh`](scripts/check-pack.sh). While `worlds/cave` is absent or empty, it prints `clockgrove: SKIPPED, no world pack yet` and exits 0. A `worlds/cave` that holds files but no `manifest.json` is a broken pack, and the check runs and fails. Otherwise it runs `clockgrove pack check --pack worlds/cave`, then `clockgrove pack winnability --pack worlds/cave`. For a living pack (`livingOnly` in its visitor policy) it plays the wins saved in `worlds/cave/playtest-goldens` again instead, which needs PostgreSQL 18 ([`scripts/setup-postgres.sh`](scripts/setup-postgres.sh)). The winnability check reads how the pack is won from the `game` block of its visitor policy, [`worlds/cave/resources/policies/visitors.json`](worlds/cave/resources/policies/visitors.json).
+`pnpm check` runs [`scripts/check-pack.sh`](scripts/check-pack.sh). While `worlds/cave` is absent or empty, it prints `clockgrove: SKIPPED, no world pack yet` and exits 0. A `worlds/cave` that holds files but no `manifest.json` is a broken pack, and the check runs and fails. Otherwise it runs `clockgrove pack check --pack worlds/cave`. The cave is a living pack (`livingOnly` in its [visitor policy](worlds/cave/resources/policies/visitors.json)), so the check then runs `clockgrove world playtest replay --pack worlds/cave`, which plays the wins saved in `worlds/cave/playtest-goldens` again in a running world. It fails if no win is saved. A pack that is not living gets `clockgrove pack winnability` instead.
 
 A golden mismatch writes `<scenario>.actual.json` beside the golden for review; Git ignores it.
 
