@@ -1,0 +1,14 @@
+{
+  "climb": "climb.wav",
+  "clicking-shingle": "shingle.wav",
+  "footsteps.shingle": "shingle-steps.wav",
+  "lantern-lit": "lantern-light.wav",
+  "lantern-put-out": "lantern-out.wav",
+  "lantern-taken": "lantern-lift.wav",
+  "low-steady-hum": "hum.wav",
+  "quiet-hut": "hut.wav",
+  "stone-on-the-sill": "stone-sill.wav",
+  "stone-taken": "stone-lift.wav",
+  "ticking-water": "gullet.wav",
+  "wind-in-the-heather": "rim.wav"
+}
