@@ -67,7 +67,7 @@ The hum stops on command 4: the lantern lit in the Gullet lights the Shingle too
 
 When a player asks for them, each `play_look` and `play_act` carries `turnMedia` (`pictures`, `sound` or `both`) and `presents`. The world's [media desk](https://github.com/clockgrove/clockgrove/blob/main/docs/protocols/media-desk.md) then sends, beside the words:
 
-- **A picture**, drawn from the files in `picture/` with no model and at no cost: a block print in three inks (soot black `#17130f`, slate blue `#4f687c` and lantern orange `#e2792a`) on cream paper. Orange is only ever light. In the dark it is one dark sheet, the same everywhere. After the win the stone is on the sill.
+- **A picture**, drawn from the files in `picture/` with no model and at no cost: a block print in three inks (soot black `#17130f`, slate blue `#4f687c` and lantern orange `#e2792a`) on cream paper. Orange is only ever light. In the dark it is one dark sheet, the same everywhere, and its description names only ways the player has already been. After the win the stone is on the sill.
 - **A radio play** of the turn: the place, the sound of what you did, the words read aloud, and the hum as far off as it is and from its own side. Lighting the lantern near the stone cuts it dead.
 
 `picture/look.json` holds it all: the pieces and where things stand, one storyteller's voice (`Charon`, with a delivery for the dark and one for the line where the hum breaks off), and which sound goes with each place, act and way. The drover and other players speak with the same voice, each in a delivery of their own.
@@ -87,7 +87,7 @@ node scripts/check-media.mjs                  # add --keep <directory> to save e
 
 It plays the 12 commands, two wandering routes and two players in the dark, through the play tools of a local world. It compares every picture, description, clip and transcript with that turn's words, and measures the hum in the clips. Then it wins with media off, the budget spent and the desk down, and checks that the words are the same. It takes two to four minutes, and needs PostgreSQL 18 with pgvector and network access: the media desk isn't in the `clockgrove` package, so it gets the engine at `CLOCKGROVE_COMMIT` from GitHub into a temporary folder and installs it. It calls no real model: a stand-in speaks each line as a tone. `pnpm check` and CI don't run it.
 
-It lists the turns that came without a clip. Clockgrove 0.353.0 can't mix a sharp sound that has no line beside it, so lighting the lantern or putting it out where the hum doesn't change, as in the Hut, gives a picture and no clip. So does picking the stone up again in the light.
+Every turn with anything to hear must have a clip.
 
 ### Turn it on in the live cave
 

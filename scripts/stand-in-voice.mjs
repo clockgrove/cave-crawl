@@ -4,6 +4,11 @@
 // from. Each call is recorded in STAND_IN_CALLS. Any other request to the gateway is refused.
 
 import { appendFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+
+// The desk's own WAV library: the desk runs in the engine's folder.
+const { WaveFile } = createRequire(join(process.cwd(), "apps/media-desk/package.json"))("wavefile");
 
 const GATEWAY_ORIGIN = "https://ai-gateway.vercel.sh";
 const RATE = 24_000;
@@ -13,31 +18,23 @@ const realFetch = globalThis.fetch;
 /** Each spoken line's words by its length in milliseconds, which no two lines share. */
 const spoken = new Map();
 
+/** A spoken line as a 16-bit mono WAV. */
 function wav(milliseconds) {
-  const samples = (milliseconds * RATE) / 1000;
-  const file = Buffer.alloc(44 + samples * 2);
-  file.write("RIFF", 0);
-  file.writeUInt32LE(36 + samples * 2, 4);
-  file.write("WAVEfmt ", 8);
-  file.writeUInt32LE(16, 16);
-  file.writeUInt16LE(1, 20);
-  file.writeUInt16LE(1, 22);
-  file.writeUInt32LE(RATE, 24);
-  file.writeUInt32LE(RATE * 2, 28);
-  file.writeUInt16LE(2, 32);
-  file.writeUInt16LE(16, 34);
-  file.write("data", 36);
-  file.writeUInt32LE(samples * 2, 40);
   // Loud and soft by turns, because the library hears no speech in a steady level.
-  for (let i = 0; i < samples; i += 1) {
+  const samples = Int16Array.from({ length: (milliseconds * RATE) / 1000 }, (_, i) => {
     const level = 0.2 + 0.1 * Math.sin((2 * Math.PI * 4 * i) / RATE);
-    file.writeInt16LE(Math.round(32_767 * level * Math.sin((2 * Math.PI * VOICE_HZ * i) / RATE)), 44 + i * 2);
-  }
-  return file;
+    return Math.round(32_767 * level * Math.sin((2 * Math.PI * VOICE_HZ * i) / RATE));
+  });
+  const file = new WaveFile();
+  file.fromScratch(1, RATE, "16", samples);
+  return Buffer.from(file.toBuffer());
 }
 
-/** The length in milliseconds of a 16-bit mono WAV. */
-const lengthOf = (bytes) => Math.round((bytes.readUInt32LE(bytes.indexOf("data") + 4) / 2 / bytes.readUInt32LE(24)) * 1000);
+/** The length of a WAV in milliseconds. */
+function lengthOf(bytes) {
+  const { data, fmt } = new WaveFile(bytes);
+  return Math.round((data.chunkSize / fmt.blockAlign / fmt.sampleRate) * 1000);
+}
 
 function speak(headers, { text, voice, instructions }) {
   let milliseconds = 600 + 25 * text.length;

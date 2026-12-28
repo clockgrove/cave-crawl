@@ -54,11 +54,13 @@ function ownFiles() {
 const keyWords = (key) => key.replaceAll(/[._:-]+/g, " ");
 const sentencesOf = (text) => [...new Intl.Segmenter("en", { granularity: "sentence" }).segment(text)].map(({ segment }) => segment.trim());
 
-/** What the turn's words say was said: the place on arriving, the outcome, and each thing perceived. */
+/** What the turn's words say was said: the place and who and what is there on arriving, the outcome, and each thing perceived. */
 function saidOn({ outcome, look: place, items = [] }) {
   const arrived = !outcome || outcome.performed?.kind === "move";
+  const here = [...place.people, ...place.things].map(({ name, container }) => (container ? `${name} in or on ${container.name}` : name));
   return [
     arrived && place.place.description,
+    arrived && here.length && `Here: ${here.join(", ")}.`,
     outcome?.text ?? outcome?.reason,
     // The written line ends with its cause and an id, which are for reading, not for hearing.
     ...items.map(({ text, speech, change }) => speech?.text ?? (change ? text?.split(" Why? ")[0] : text)),
@@ -120,7 +122,8 @@ function descriptionOf({ look: here }, names) {
   ];
   const residents = new Set((here.residents ?? []).map(({ id }) => id));
   const things = here.things.filter(({ id }) => !residents.has(id)).map((thing) => thing.name + state(thing));
-  const ways = dark ? [] : here.exits.map(({ id, name }) => `${id} to ${name}`);
+  // In the dark the look names no place, only the ways the player has been (darkWays).
+  const ways = here.exits.map(({ id, name }) => (dark ? id : `${id} to ${name}`));
   const lightWords = { daylight: "in daylight", lantern: "by lantern light", dark: "in the dark" }[here.light];
   const carried = (here.inventory ?? []).map((id) => names.get(id) + (id === LANTERN ? ` (${names.lit ? "lit" : "not lit"})` : ""));
   const list = (entries, none) => (entries.length ? entries.join(", ") : none);
@@ -195,14 +198,14 @@ function power({ mono, sampleRate }, hertz, from, to) {
 }
 
 /** The hum's own pitch in hum.wav, and the pitch the stand-in speaks at. */
-const HUM_HZ = [129, 130, 131, 132];
+const HUM_HZ = 130.6;
 const VOICE_HZ = 5_000;
 const STEP_S = 0.1;
 
 /** The hum and the voice through a clip, in dB, and when the voice begins and ends. */
 function hear(clip) {
   const seconds = clip.mono.length / clip.sampleRate;
-  const humIn = (from, to) => dB(Math.max(...HUM_HZ.map((hertz) => power(clip, hertz, from, to))));
+  const humIn = (from, to) => dB(power(clip, HUM_HZ, from, to));
   const voiceIn = (from, to) => dB(power(clip, VOICE_HZ, from, to));
   const steps = Array.from({ length: Math.floor(seconds / STEP_S) }, (_, i) => i * STEP_S);
   const voiced = steps.filter((at) => voiceIn(at, at + STEP_S) > -45);
@@ -226,21 +229,16 @@ const TOO_LONG = "Sound clip unavailable. The desk took too long.";
 class SlowDesk extends Error {}
 const PLAYS = 3;
 
-/**
- * Known gap of the engine, which mixes a sharp sound with no line over quiet beds at too high a peak and then
- * sends no clip: lighting the lantern, or putting it out, where that changes nothing the words tell.
- * Such a turn may come without its clip, and is listed. Every other turn must have one.
- */
-const mayLackClip = (turn) =>
-  turn.outcome?.performed?.target === LANTERN && ["light", "extinguish"].includes(turn.outcome.performed.kind) && !saidOn(turn).length;
-
 /** One player with pictures and sound on. Each turn's media is compared with its words. */
 class Watcher {
   turns = [];
+  /** Every place this player has been in, by its id. */
+  been = new Set();
   names = Object.assign(new Map(), { lit: false });
 
   constructor(player, reader) {
     Object.assign(this, { player, reader });
+    this.been.add(player.look.place.id);
     player.asks = { turnMedia: "both", presents: "both" };
   }
 
@@ -253,6 +251,8 @@ class Watcher {
       names.set(id, name);
       if (id === LANTERN && lit !== undefined) names.lit = lit;
     }
+    this.been.add(answer.look.place.id);
+    if (answer.look.light === "dark") this.darkWays(answer.look, where);
     const { performed } = answer.outcome ?? {};
     if (performed?.target === LANTERN && ["light", "extinguish"].includes(performed.kind)) names.lit = performed.kind === "light";
     const stem = `${player.label.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}-${String(this.turns.length + 1).padStart(2, "0")}`;
@@ -284,10 +284,10 @@ class Watcher {
     const clips = files("audio");
     // With no line, no hum and no sound of its own act, a turn has nothing to hear.
     const quiet = !saidOn(answer).length && !answer.look.heard?.length && !actSound(answer);
-    if (quiet) check(!clips.length && !answer.clip, `${where}: a clip came for a turn with nothing to hear: ${came}`);
-    if (quiet || (!clips.length && mayLackClip(answer))) {
+    if (quiet) {
+      check(!clips.length && !answer.clip, `${where}: a clip came for a turn with nothing to hear: ${came}`);
       check(text("Sound clip unavailable. "), `${where}: neither a clip nor a word about it came: ${came}`);
-      return { ...turn, transcript: quiet ? "(nothing to hear)" : "(NO CLIP: the engine could not mix it)", gap: !quiet };
+      return { ...turn, transcript: "(nothing to hear)" };
     }
     check(clips.length === 1, `${where}: not one clip came: ${came}`);
     saved(`${stem}.mp3`, clips[0]);
@@ -296,6 +296,15 @@ class Watcher {
     const sound = hear(await reader.listen(clips[0]));
     this.humMatches({ where, answer, sound });
     return { ...turn, transcript, sound };
+  }
+
+  /** The dark gives away no way out: the only ones told are those the player has been, and where they go is not said. */
+  darkWays({ place, exits }, where) {
+    const space = policy.spaces.find(({ id }) => id === place.id);
+    for (const { id, name, to } of exits) {
+      check(!name && !to, `${where}: the dark says that ${id} goes to ${name ?? to}`);
+      check(this.been.has(space.exits.find((exit) => exit.name === id)?.to), `${where}: the dark tells of ${id}, where the player has not been`);
+    }
   }
 
   /** Every turn, once each has been compared; and each turn's media under its line in the player's record. */
@@ -310,7 +319,8 @@ class Watcher {
   humMatches({ where, answer, sound }) {
     const kind = answer.items?.find(({ change }) => change)?.change.kind;
     const now = Boolean(answer.look.heard?.length);
-    const HEARD = -62;
+    // Clips with the hum measure -46 dB or more at its pitch, and those without it -66 or less.
+    const HEARD = -56;
     if (now) check(sound.after > HEARD, `${where}: no hum at the end of the clip (${sound.after.toFixed(0)} dB)`);
     else check(sound.after < HEARD, `${where}: a hum at the end of the clip (${sound.after.toFixed(0)} dB) that the words don't have`);
     if (kind === "sound-stopped") {
@@ -352,7 +362,6 @@ async function winning(ready, reader) {
   for (const { action } of steps) await watch.accept(played(action));
   await won(player);
   await watch.finish();
-  check(!watch.turns.some(({ gap }) => gap), "a turn of the winning route has no clip");
   const last = watch.turns.at(-1);
   check(last.alt.includes("humming stone (held by sill)"), `the last picture is described as ${last.alt}`);
   check(!last.image.equals(watch.turns[0].image), "the last picture is the first one again");
@@ -404,6 +413,7 @@ async function wanderingBelow(ready, reader) {
   await watch.accept(take(LANTERN));
   await watch.accept(light);
   await watch.accept(drop(STONE));
+  await watch.accept(take(STONE));
   return watch.finish();
 }
 
@@ -450,7 +460,7 @@ function voicesMatch(calls) {
 
 const plain = (answer) =>
   JSON.stringify([answer.outcome, answer.look, answer.perceived, answer.speech]).replaceAll(
-    /persona-guest-[0-9a-f]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,
+    /persona-guest-[0-9a-f]+|Guest [0-9a-f]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,
     "<id>",
   );
 
@@ -539,8 +549,6 @@ async function main() {
     for (const { player } of watches) player.print();
     darkIsDark(watches);
     voicesMatch(scenes.flatMap(({ calls }) => calls));
-    const gaps = watches.flatMap(({ turns }) => turns.filter(({ gap }) => gap));
-    log(`Turns whose clip the engine could not mix: ${gaps.map(({ where }) => where).join("; ") || "none"}`);
     for (const [name, other] of Object.entries({ "media off": off, "the budget spent": budget, "the desk down": down }))
       for (const [index, line] of words.entries()) check(line === other[index], `command ${index + 1} reads differently with ${name}:\n${line}\n${other[index]}`);
     log("\nPASS: every picture and clip matches its turn's words, the hum comes, goes and fades with distance, and the cave is won without any of it");
