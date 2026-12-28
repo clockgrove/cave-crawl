@@ -63,6 +63,57 @@ Spoilers. This is the saved win, 12 commands:
 
 The hum stops on command 4: the lantern lit in the Gullet lights the Shingle too, and that earns hush. Put the lantern out in the Shingle and the hum returns, so you can find the stone by listening.
 
+## Pictures and sound
+
+When a player asks for them, each `play_look` and `play_act` carries `turnMedia` (`pictures`, `sound` or `both`) and `presents`. The world's [media desk](https://github.com/clockgrove/clockgrove/blob/main/docs/protocols/media-desk.md) then sends, beside the words:
+
+- **A picture**, drawn from the files in `picture/` with no model and at no cost: a block print in three inks (soot black `#17130f`, slate blue `#4f687c` and lantern orange `#e2792a`) on cream paper. Orange is only ever light. In the dark it is one dark sheet, the same everywhere, and its description names only ways the player has already been. After the win the stone is on the sill.
+- **A radio play** of the turn: the place, the sound of what you did, the words read aloud, and the hum as far off as it is and from its own side. Lighting the lantern near the stone cuts it dead.
+
+`picture/look.json` holds it all: the pieces and where things stand, one storyteller's voice (`Charon`, with a delivery for the dark and one for the line where the hum breaks off), and which sound goes with each place, act and way. The drover and other players speak with the same voice, each in a delivery of their own.
+
+`sounds/` holds the twelve recordings. `sounds.json` records how each was made, and `set.json` gives each the name the look file calls it by. They are AI-made and carry a SynthID mark, which stays. To put in a better version of one, replace its `.wav` (at most 4 MiB) and its entry in `sounds.json`. Nothing else changes.
+
+Two things to know when you edit:
+
+- The look file knows the stone and the pebbles by the engine's handles, `visitor-object-3` and `visitor-group-2`. The number is the thing's place in `entities` in `visitors.json`. If you reorder them, change the handles too. The sill stays first there, so that it is always drawn under the window.
+- A thing is drawn only when the words list it. Never draw one into a scene, other than Corrie, who never leaves the hut. The dark sheet must show nothing of the place.
+
+### Check the pictures and sound
+
+```sh
+node scripts/check-media.mjs                  # add --keep <directory> to save every picture and clip
+```
+
+It plays the 12 commands, two wandering routes and two players in the dark, through the play tools of a local world. It compares every picture, description, clip and transcript with that turn's words, and measures the hum in the clips. Then it wins with media off, the budget spent and the desk down, and checks that the words are the same. It takes two to four minutes, and needs PostgreSQL 18 with pgvector and network access: the media desk isn't in the `clockgrove` package, so it gets the engine at `CLOCKGROVE_COMMIT` from GitHub into a temporary folder and installs it. It calls no real model: a stand-in speaks each line as a tone. `pnpm check` and CI don't run it.
+
+Every turn with anything to hear must have a clip.
+
+### Turn it on in the live cave
+
+The media desk is part of the normal deploy, set by `mediaDesk` in `deploy/environments/production.json`: pictures and sound on, uploads off, and $20 to spend. When that is spent the cave plays on in words. Before the first deploy with it, the owner:
+
+1. Lets the environment's `CLOUDFLARE_API_TOKEN` also do **Account › Containers: Edit**.
+2. Makes an R2 API token with Object Read & Write on the bucket `clockgrove-cave-humming-stone--production--media` alone. The first deploy makes that bucket, so don't make it by hand. If Cloudflare won't scope a token to a bucket that isn't there yet, use a wider token for that deploy and replace it with a bucket-only one straight after.
+3. Adds four secrets to the GitHub environment `production`: `MEDIA_DESK_STORE_ACCESS_KEY_ID` and `MEDIA_DESK_STORE_SECRET_ACCESS_KEY` (that token's), `MEDIA_DESK_AI_GATEWAY_API_KEY` (a Vercel AI Gateway key) and `MEDIA_DESK_OWNER_TOKEN` (any random text of 16 characters or more).
+
+The engine's [runbook](https://github.com/clockgrove/clockgrove/blob/main/docs/runbooks/media-desk-deploy.md) has the rest, with how to turn it off.
+
+### Record a live game
+
+Two whole games prove it for real, on [#97](https://github.com/clockgrove/cave-crawl/issues/97): one in the Claude app and one by text message on a real phone. For each:
+
+1. Read what the desk has spent so far: `spentMicrousd` (millionths of a dollar) in the answer of `GET https://cave.clockgrove.dev/media-desk/owner/counts`, with the header `Authorization: Bearer <MEDIA_DESK_OWNER_TOKEN>`. Never paste the token anywhere public.
+2. Start a screen recording. In the Claude app, add the connector, say "start a game in the cave, with pictures and sound", and play the 12 commands of the walkthrough, one message each. By text message, start the same game with the texting program and send the same 12, one text each.
+3. From the recording, write one row for each turn: the command; what arrived, in the order it arrived (words, picture, clip); and the seconds from sending to each. Say so where something didn't come, and what came in its place.
+4. For each turn, look and listen: the picture and clip say no more than the words, the dark is only dark, the hum stops on command 4, returns on command 6, and the last picture has the stone on the sill.
+5. Read `spentMicrousd` again. The difference is what the desk counted for the game. Check it against the Vercel AI Gateway's own usage page for that time, and give the providers' figure as the total.
+6. Post both tables, the two totals, the date and the deployed commit on #97. Leave out phone numbers, tokens and game links.
+
+| Command | Arrived, in order | Words after | Picture after | Clip after | Matches the words |
+| --- | --- | --- | --- | --- | --- |
+| take lantern | | | | | |
+
 ## Files
 
 - `manifest.json`: the pack's identity, version and the list of its resources, each with a sha256.
@@ -73,6 +124,9 @@ The hum stops on command 4: the lantern lit in the Gullet lights the Shingle too
 - `resources/policies/visitors.json`: what players see and do: names, descriptions, exits, darkness, the hum, the game's opening, its points and the win.
 - `resources/policies/behavior.json`: the candle and how it burns, how a body fares, and what the drover knows.
 - `resources/policies/perception.json`: how far the drover sees and hears.
+- `picture/look.json` and `picture/pieces/`: the look, the voice, and the drawings.
+- `sounds/`: the twelve recordings, how each was made (`sounds.json`) and what each is for (`set.json`).
+- `deploy/environments/`: the live cave's settings and the names of its secrets.
 - `scenarios/opening.json` and `goldens/opening.json`: the opening scenario and its expected result.
 - `playtest-goldens/twelve-commands.json`: the saved win. Its commands were recorded on version 1.2.0 of this pack and are never edited; its results are what this version answers.
 
@@ -128,3 +182,5 @@ Version 1 was a private game. Version 2 plays as a private world on Clockgrove's
 | Corrie says what they know in the written lines, with models off too, and the answer says they have always known it. | On the living path a resident's knowledge is a set of lines the author wrote. |
 | Corrie no longer hears the hum stop and start, or sees you by number. | The engine tells its residents of people and things, not of standing sounds. |
 | A body thirsts, and there is a warning before it dies. | The living path's own rules for a body, with this pack's numbers. |
+
+Version 2.1.0 adds pictures and sound: `visitors.json` allows them to every player, and lists the sill first. The words, the 12 commands and the points are the same.

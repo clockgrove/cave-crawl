@@ -4,6 +4,9 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { check, log, secrets } from "./local-world.mjs";
 
 const RETRIES = 6;
+/** The world limits how often a client asks, so a clip is asked for about once a second. */
+const CLIP_WAIT_MS = 1_500;
+const CLIP_TRIES = 40;
 
 const describe = ({ kind, ...rest }) => [kind, ...Object.values(rest)].join(" ");
 
@@ -20,12 +23,15 @@ async function callTool(client, name, args) {
   const answer = JSON.parse(result.content[0].text);
   if (answer.token) secrets.add(answer.token);
   check(!result.isError, `${name}: ${answer.error} ${answer.reason ?? ""}`);
+  answer.media = result.content.slice(1);
   return answer;
 }
 
 // One player in one private world. Scenes run side by side, so each player's lines are kept and printed together.
 export class Player {
   lines = [];
+  /** What each look and act asks of the media desk: `turnMedia`, and `presents`, what this app can show. */
+  asks = {};
 
   constructor(ready, label, program) {
     this.label = label;
@@ -49,7 +55,18 @@ export class Player {
   }
 
   async call(tool, args = {}) {
-    return callTool(await this.connect(), tool, { token: this.token, ...args });
+    const asks = tool === "play_look" || tool === "play_act" ? this.asks : {};
+    return callTool(await this.connect(), tool, { token: this.token, ...asks, ...args });
+  }
+
+  // The turn's radio play, once the desk has made it: its content blocks, as a chat app collects them.
+  async clip({ clip }) {
+    for (let tries = 0; tries < CLIP_TRIES; tries += 1) {
+      await new Promise((done) => setTimeout(done, CLIP_WAIT_MS));
+      const answer = await this.call("play_look", { clip });
+      if (!answer.clip) return answer.media;
+    }
+    throw new Error(`${this.label}: a sound clip never came`);
   }
 
   async act(action) {
