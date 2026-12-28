@@ -92,7 +92,13 @@ export async function startDesk(engine, scratch, { budgetMicrousd } = {}) {
   );
   const errors = [];
   createInterface({ input: child.stderr }).on("line", (line) => errors.push(line));
-  await new Promise((done, fail) => {
+  const stop = () =>
+    new Promise((done) => {
+      if (child.exitCode !== null || child.signalCode !== null) return done();
+      child.once("exit", done);
+      child.kill("SIGKILL");
+    });
+  const started = new Promise((done, fail) => {
     const timer = setTimeout(() => fail(new Error("the media desk did not start")), START_DEADLINE_MS);
     createInterface({ input: child.stdout }).on("line", (line) => {
       if (!line.includes("media-desk-started")) return;
@@ -104,16 +110,18 @@ export async function startDesk(engine, scratch, { budgetMicrousd } = {}) {
       fail(new Error(`the media desk stopped (${code}): ${errors.slice(-10).join("\n")}`));
     });
   });
+  try {
+    await started;
+  } catch (error) {
+    // The caller gets no desk to stop, and one left running would keep the script from ending.
+    await stop();
+    throw error;
+  }
   return {
     env: deskEnv(port, desk, world),
     /** What the desk asked of its models, in order. */
     calls: () => readFileSync(calls, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)),
-    stop: () =>
-      new Promise((done) => {
-        if (child.exitCode !== null) return done();
-        child.once("exit", done);
-        child.kill("SIGKILL");
-      }),
+    stop,
   };
 }
 
