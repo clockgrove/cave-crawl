@@ -23,7 +23,7 @@ for (const [light, source] of Object.entries({ daylight: "rim", lantern: "gullet
   const rate = wav.fmt.sampleRate;
   const channels = wav.getSamples(false).map((channel) => channel.slice(0, 10 * rate));
   const bed = new wavefile.WaveFile();
-  bed.fromScratch(channels.length, rate, wav.bitDepth, channels);
+  bed.fromScratch(1, rate, wav.bitDepth, channels[0]);
   files[look.sounds["light." + light]] = Buffer.from(bed.toBuffer()).toString("base64");
 }
 
