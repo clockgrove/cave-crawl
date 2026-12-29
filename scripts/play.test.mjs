@@ -71,3 +71,18 @@ for (const script of ["local", "drover"]) {
     }
   });
 }
+
+test("drover ordinary refusal prints the world tail before the failure", () => {
+  const { stdout, stderr, status } = run("drover", "refusal");
+  assert.equal(status, 1);
+  assert.doesNotMatch(stdout, /PASS:/);
+  assert.match(stderr, /^([^\n]+\n){40}FAILED: Error: Models off: carry pickup cave\.unknown was refused /);
+});
+
+test("local ordinary scene error prints the world tail after the failure", () => {
+  const { stdout, stderr, status } = run("local", "scene-error");
+  assert.equal(status, 1);
+  assert.doesNotMatch(stdout, /PASS:/);
+  assert.match(stderr, /FAILED: TypeError: Cannot read properties of undefined \(reading 'length'\)/);
+  assert.match(stderr, /\n    at [^\n]+\n([^\n]+\n){40}$/);
+});

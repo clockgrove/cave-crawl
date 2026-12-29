@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { Player, take } from "./play-tools.mjs";
 
 const mode = process.env.PLAY_TEST_MODE;
 const record = (event) => fs.appendFileSync(process.env.PLAY_TEST_TRACE, JSON.stringify(event) + "\n");
@@ -53,9 +54,18 @@ fs.rmSync = (path, options) => {
   return rmSync(path, options);
 };
 
+// Send a real refused action through the drover's first player.
+if (mode === "refusal") {
+  const accept = Player.prototype.accept;
+  Player.prototype.accept = function () {
+    return accept.call(this, take("cave.unknown"));
+  };
+}
+
 // Change only the client's expectations. The world still serves the unchanged pack.
 fs.readFileSync = (path, ...args) => {
   const data = readFileSync(path, ...args);
+  if (mode === "scene-error" && String(path).endsWith("/twelve-commands.json")) return '{}';
   if (mode === "assertion" && String(path).endsWith("/twelve-commands.json")) return '{"steps":[]}';
   if (mode === "assertion" && process.argv[1].endsWith("play-drover.mjs") && String(path).endsWith("/visitors.json")) {
     const policy = JSON.parse(data);
