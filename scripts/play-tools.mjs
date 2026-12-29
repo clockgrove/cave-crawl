@@ -63,7 +63,7 @@ export class Player {
   async clip({ clip }) {
     for (let tries = 0; tries < CLIP_TRIES; tries += 1) {
       await new Promise((done) => setTimeout(done, CLIP_WAIT_MS));
-      const answer = await this.call("play_look", { clip });
+      const answer = await this.call("play_look", { clip, turnMedia: "radio", presents: "both" });
       if (!answer.clip) return answer.media;
     }
     throw new Error(`${this.label}: a sound clip never came`);
