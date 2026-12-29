@@ -2,6 +2,7 @@
 import childProcess from "node:child_process";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
+import { join } from "node:path";
 import { createInterface } from "node:readline";
 
 const mode = process.env.PLAY_TEST_MODE;
@@ -35,7 +36,12 @@ childProcess.spawn = (...args) => {
       .trim().split("\n").map((row) => row.trim().split(/\s+/));
     const descendants = (pid) => processes.filter(([, parent]) => parent === pid)
       .flatMap(([id, , name]) => [[Number(id), name], ...descendants(id)]);
-    record(["ready", [child.pid, "launcher"], ...descendants(String(child.pid))]);
+    // pg_ctl detaches PostgreSQL from the launcher's process tree.
+    const databases = fs.globSync("**/postmaster.pid", { cwd: args[2].env.XDG_STATE_HOME }).flatMap((file) => {
+      const pid = readFileSync(join(args[2].env.XDG_STATE_HOME, file), "utf8").split("\n")[0];
+      return [...processes.filter(([id]) => id === pid).map(([id, , name]) => [Number(id), name]), ...descendants(pid)];
+    });
+    record(["ready", [child.pid, "launcher"], ...descendants(String(child.pid)), ...databases]);
     if (mode === "escalation-timeout") process.kill(child.pid, "SIGSTOP");
     if (expire) setTimeout(expire, 50);
   });
@@ -51,7 +57,7 @@ fs.rmSync = (path, options) => {
 fs.readFileSync = (path, ...args) => {
   const data = readFileSync(path, ...args);
   if (mode === "assertion" && String(path).endsWith("/twelve-commands.json")) return '{"steps":[]}';
-  if (mode === "assertion" && String(path).endsWith("/visitors.json")) {
+  if (mode === "assertion" && process.argv[1].endsWith("play-drover.mjs") && String(path).endsWith("/visitors.json")) {
     const policy = JSON.parse(data);
     policy.entities.find(({ id }) => id === "cave.drover").name = "Missing drover";
     return JSON.stringify(policy);
