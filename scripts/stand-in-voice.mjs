@@ -4,6 +4,7 @@
 // from. Each call is recorded in STAND_IN_CALLS. Any other request to the gateway is refused.
 
 import { appendFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import wavefile from "wavefile";
 import sharp from "sharp";
 const { WaveFile } = wavefile;
@@ -67,10 +68,18 @@ globalThis.fetch = async (input, init) => {
   if (url.pathname.endsWith("/speech-model")) return Response.json(speak(new Headers(init.headers), body));
   if (url.pathname.endsWith("/image-model")) {
     painted = true;
-    appendFileSync(process.env.STAND_IN_CALLS, JSON.stringify({painting:body.prompt})+"\n");
-    const bytes = await sharp(new URL("../worlds/cave/picture/pieces/scene-hut.svg",import.meta.url).pathname)
-      .extract({left:0,top:1024,width:1024,height:1024}).withXmp('<x:xmpmeta xmlns:x="adobe:ns:meta/">trainedAlgorithmicMedia</x:xmpmeta>').png().toBuffer();
-    return Response.json({ images:[bytes.toString("base64")], warnings:[], providerMetadata:{gateway:{cost:"0.01", generationId:"stand-in"}}});
+    appendFileSync(process.env.STAND_IN_CALLS, JSON.stringify({ painting: body.prompt }) + "\n");
+    const hut = new URL("../worlds/cave/picture/pieces/scene-hut.svg", import.meta.url);
+    const bytes = await sharp(fileURLToPath(hut))
+      .extract({ left: 0, top: 1024, width: 1024, height: 1024 })
+      .withXmp('<x:xmpmeta xmlns:x="adobe:ns:meta/">trainedAlgorithmicMedia</x:xmpmeta>')
+      .png()
+      .toBuffer();
+    return Response.json({
+      images: [bytes.toString("base64")],
+      warnings: [],
+      providerMetadata: { gateway: { cost: "0.01", generationId: "stand-in" } },
+    });
   }
   if (url.pathname.endsWith("/language-model") && JSON.stringify(body.prompt).includes("Read this picture")) {
     // The reader sees the engine qualification board first and then the opening hut.
@@ -80,11 +89,22 @@ globalThis.fetch = async (input, init) => {
       { kind: "thing", words: "lantern", lit: false },
       { kind: "thing", words: "sill" },
       { kind: "person", words: "Corrie Tarrow" },
-    ] : [{kind:"place",words:"Long cave"},{kind:"way",words:"Bat hall"},{kind:"thing",words:"Coin",number:2},{kind:"thing",words:"Rope"},{kind:"thing",words:"Chest"},{kind:"thing",words:"Key",holder:"Chest"}];
+    ] : [
+      { kind: "place", words: "Long cave" },
+      { kind: "way", words: "Bat hall" },
+      { kind: "thing", words: "Coin", number: 2 },
+      { kind: "thing", words: "Rope" },
+      { kind: "thing", words: "Chest" },
+      { kind: "thing", words: "Key", holder: "Chest" },
+    ];
     appendFileSync(process.env.STAND_IN_CALLS, '{"read":true}\n');
-    return Response.json({...completion,content:[{type:"text",text:JSON.stringify({light:painted ? "daylight" : "lantern",pieces})}],providerMetadata:{gateway:{cost:"0.0001",generationId:"stand-in"}}});
+    return Response.json({
+      ...completion,
+      content: [{ type: "text", text: JSON.stringify({ light: painted ? "daylight" : "lantern", pieces }) }],
+      providerMetadata: { gateway: { cost: "0.0001", generationId: "stand-in" } },
+    });
   }
   if (url.pathname.endsWith("/language-model")) return Response.json(hearBack(body));
-  appendFileSync(process.env.STAND_IN_CALLS, `${JSON.stringify({ refused: url.pathname, body })}\n`);
+  appendFileSync(process.env.STAND_IN_CALLS, `${JSON.stringify({ refused: url.pathname })}\n`);
   return new Response("{}", { status: 400 });
 };

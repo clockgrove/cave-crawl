@@ -299,7 +299,7 @@ class Watcher {
     return { ...turn, transcript, sound };
   }
 
-  /** The dark gives away no way out: the only ones told are those the player has been, and where they go is not said. */
+  /** Only previously visited destinations may be named in the dark. */
   darkWays({ place, exits }, where) {
     const space = policy.spaces.find(({ id }) => id === place.id);
     for (const { id, name, to } of exits) {
@@ -605,7 +605,14 @@ const suites = {
     for (const mode of ["off", "on"]) await inWorld(mode, (ready) => wins(ready, mode === "on"));
   },
   requests: async () => {
-    await inWorld("on", (ready) => requests(ready, "on"));
+    await inWorld("on", async (ready, world) => {
+      await requests(ready, "on");
+      const calls = world.calls();
+      check(calls.some(({ painting }) => painting?.includes(look.style)), "missing block-print prompt");
+      const speech = calls.filter(({ words }) => words);
+      check(speech.length && speech.every(({ voice, delivery }) =>
+        voice === "Charon" && delivery === look.radio.narrator.delivery), "wrong Gullet voice");
+    });
     await fallbacks();
   },
   radio,
