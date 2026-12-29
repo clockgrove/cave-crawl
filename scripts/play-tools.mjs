@@ -30,7 +30,7 @@ async function callTool(client, name, args) {
 // One player in one private world. Scenes run side by side, so each player's lines are kept and printed together.
 export class Player {
   lines = [];
-  /** What each look and act asks of the media desk: `turnMedia`, and `presents`, what this app can show. */
+  /** What each look and act asks of the world: `turnMedia`, and `presents`, what this app can show. */
   asks = {};
 
   constructor(ready, label, program) {
@@ -59,7 +59,7 @@ export class Player {
     return callTool(await this.connect(), tool, { token: this.token, ...asks, ...args });
   }
 
-  // The turn's radio play, once the desk has made it: its content blocks, as a chat app collects them.
+  // The turn's radio play, once the world has made it: its content blocks, as a chat app collects them.
   async clip({ clip }) {
     for (let tries = 0; tries < CLIP_TRIES; tries += 1) {
       await new Promise((done) => setTimeout(done, CLIP_WAIT_MS));
