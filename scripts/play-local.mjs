@@ -4,14 +4,12 @@
 // the candle that burns down, the warning before a fatal step, and the refusals a player meets.
 // Usage: node scripts/play-local.mjs   (exit 0 only when every assertion passes)
 
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { decodeCanonicalNode, visitorRequest } from "@clockgrove/client";
-import { AssertionFailed, check, childEnv, log, packDir, redact, secrets, startWorld, stopWorld } from "./local-world.mjs";
+import { AssertionFailed, check, log, packDir, redact, runWorld, RunTimeout } from "./local-world.mjs";
 import { drop, go, played, Player, take } from "./play-tools.mjs";
 
-const RUN_DEADLINE_MS = 300_000;
 const read = (path) => JSON.parse(readFileSync(join(packDir, path), "utf8"));
 
 const policy = read("resources/policies/visitors.json");
@@ -217,44 +215,29 @@ async function refusals(ready) {
   return player;
 }
 
-async function main() {
-  const stateHome = mkdtempSync(join(tmpdir(), "play-local-"));
-  const world = startWorld(childEnv(stateHome));
-  const watchdog = setTimeout(() => {
-    console.error(`FAILED: the run exceeded ${RUN_DEADLINE_MS / 1000} s`);
-    world.child.kill("SIGKILL");
-    process.exit(1);
-  }, RUN_DEADLINE_MS);
-  try {
-    const ready = await world.ready;
-    for (const role of [ready.owner, ready.player]) if (role?.credential) secrets.add(role.credential);
-    log(`World "${ready.pack?.id}" ready at ${ready.origin}`);
-    // Each scene has a private world of its own. The local world trusts its owner's credential as a program's.
-    const scenes = await Promise.allSettled([
-      win(ready, "The 12-command win in an AI app"),
-      win(ready, "The 12-command win by text message", { program: ready.owner.credential, guest: "texter-1" }),
-      directions(ready),
-      lanternLeftBehind(ready),
-      together(ready),
-      burnOut(ready),
-      refusals(ready),
-    ]);
-    for (const { value } of scenes) value?.print();
-    const failed = scenes.filter(({ status }) => status === "rejected");
-    for (const { reason } of failed.slice(1)) console.error(redact(`FAILED: ${reason?.message ?? reason}`));
-    if (failed.length) throw failed[0].reason;
-    log("\nPASS: the saved win for 3 of 3 in an AI app and by text message, two players, the candle, the fatal step and the refusals");
-    return 0;
-  } catch (error) {
-    const message = error instanceof AssertionFailed ? error.message : error?.stack ?? error;
-    console.error(redact(`FAILED: ${message}`));
-    if (!(error instanceof AssertionFailed)) console.error(redact(world.stderrTail.join("\n")));
-    return 1;
-  } finally {
-    clearTimeout(watchdog);
-    await stopWorld(world);
-    rmSync(stateHome, { recursive: true, force: true });
-  }
+async function play(ready) {
+  log(`World "${ready.pack?.id}" ready at ${ready.origin}`);
+  // Each scene has a private world of its own. The local world trusts its owner's credential as a program's.
+  return Promise.allSettled([
+    win(ready, "The 12-command win in an AI app"),
+    win(ready, "The 12-command win by text message", { program: ready.owner.credential, guest: "texter-1" }),
+    directions(ready),
+    lanternLeftBehind(ready),
+    together(ready),
+    burnOut(ready),
+    refusals(ready),
+  ]);
 }
 
-process.exitCode = await main();
+try {
+  const scenes = await runWorld("play-local-", play);
+  for (const { value } of scenes) value?.print();
+  const failed = scenes.filter(({ status }) => status === "rejected");
+  for (const { reason } of failed.slice(1)) console.error(redact(`FAILED: ${reason?.message ?? reason}`));
+  if (failed.length) throw failed[0].reason;
+  log("\nPASS: the saved win for 3 of 3 in an AI app and by text message, two players, the candle, the fatal step and the refusals");
+} catch (error) {
+  const message = error instanceof AssertionFailed || error instanceof RunTimeout ? error.message : error?.stack ?? error;
+  console.error(redact(`FAILED: ${message}`));
+  process.exitCode = 1;
+}

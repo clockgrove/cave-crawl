@@ -6,13 +6,11 @@
 // Usage: node scripts/play-drover.mjs   (exit 0 only when every assertion passes)
 
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { childEnv, log, packDir, redact, secrets, startWorld, stopWorld } from "./local-world.mjs";
+import { log, packDir, redact, runWorld, RunTimeout } from "./local-world.mjs";
 import { go, Player, take } from "./play-tools.mjs";
 
-const RUN_DEADLINE_MS = 300_000;
 const read = (path) => JSON.parse(readFileSync(join(packDir, path), "utf8"));
 
 const DROVER = "cave.drover";
@@ -88,23 +86,11 @@ async function withStandIn(ready, prompts) {
   assert.doesNotMatch(after.scene.join("\n"), /gullet|shingle|pebbles/i, "the drover knows what happened below");
 }
 
-async function inWorld(title, env, options, play) {
-  const stateHome = mkdtempSync(join(tmpdir(), "play-drover-"));
-  const world = startWorld({ ...childEnv(stateHome), ...env(stateHome) }, options);
-  const watchdog = setTimeout(() => world.child.kill("SIGKILL"), RUN_DEADLINE_MS);
-  try {
-    const ready = await world.ready;
-    for (const role of [ready.owner, ready.player]) if (role?.credential) secrets.add(role.credential);
+function inWorld(title, env, options, play) {
+  return runWorld("play-drover-", (ready, stateHome) => {
     log(`\n== ${title}`);
-    await play(ready, stateHome);
-  } catch (error) {
-    if (!(error instanceof assert.AssertionError)) console.error(redact(world.stderrTail.join("\n")));
-    throw error;
-  } finally {
-    clearTimeout(watchdog);
-    await stopWorld(world);
-    rmSync(stateHome, { recursive: true, force: true });
-  }
+    return play(ready, stateHome);
+  }, { env, options });
 }
 
 const promptsIn = (stateHome) => join(stateHome, "prompts.jsonl");
@@ -125,6 +111,6 @@ try {
   );
   log("\nPASS: the drover's written answers, what they are told before and after, and what they remember on returning");
 } catch (error) {
-  console.error(redact(`FAILED: ${error?.stack ?? error}`));
+  console.error(redact(`FAILED: ${error instanceof RunTimeout ? error.message : error?.stack ?? error}`));
   process.exitCode = 1;
 }

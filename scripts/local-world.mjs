@@ -1,13 +1,15 @@
 // Starts and stops worlds/cave under the published `clockgrove world dev`, for the scripts that play it.
 
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const packDir = join(repo, "worlds/cave");
+const RUN_DEADLINE_MS = 300_000;
 const READY_DEADLINE_MS = 120_000;
 const POSTGRES_BIN = "/usr/lib/postgresql/18/bin";
 
@@ -39,8 +41,15 @@ export function startWorld(env, options = []) {
     stderrTail.push(line);
     if (stderrTail.length > 40) stderrTail.shift();
   });
+  // The detached world worker inherits stderr and shuts down on IPC disconnect.
+  // Even if we kill the launcher, wait for the worker to finish with PostgreSQL.
+  const closed = new Promise((done) => child.once("close", done));
   const exited = new Promise((done) => child.once("exit", (code, signal) => done({ code, signal })));
   const ready = new Promise((done, fail) => {
+    child.once("error", (error) => {
+      clearTimeout(timer);
+      fail(error);
+    });
     const timer = setTimeout(
       () => fail(new Error(`no clockgrove.world.ready line within ${READY_DEADLINE_MS / 1000} s`)),
       READY_DEADLINE_MS,
@@ -61,13 +70,41 @@ export function startWorld(env, options = []) {
       fail(new Error(`world dev exited before ready (code ${code}, signal ${signal})`));
     });
   });
-  return { child, ready, exited, stderrTail };
+  return { child, ready, exited, closed, stderrTail };
 }
 
-export async function stopWorld({ child, exited }) {
-  if (child.exitCode !== null || child.signalCode !== null) return;
-  child.kill("SIGTERM");
-  const timer = setTimeout(() => child.kill("SIGKILL"), 20_000);
-  await exited;
-  clearTimeout(timer);
+export async function stopWorld({ child, exited, closed }) {
+  if (child.pid && child.exitCode === null && child.signalCode === null) {
+    child.kill("SIGTERM");
+    const timer = setTimeout(() => child.kill("SIGKILL"), 20_000);
+    await exited;
+    clearTimeout(timer);
+  }
+  await closed;
+}
+
+export class RunTimeout extends Error {}
+
+export async function runWorld(prefix, play, { env = () => ({}), options = [] } = {}) {
+  const stateHome = mkdtempSync(join(tmpdir(), prefix));
+  let world;
+  let watchdog;
+  try {
+    world = startWorld({ ...childEnv(stateHome), ...env(stateHome) }, options);
+    const deadline = new Promise((_, reject) => {
+      watchdog = setTimeout(() => reject(new RunTimeout(`the run exceeded ${RUN_DEADLINE_MS / 1000} s`)), RUN_DEADLINE_MS);
+    });
+    const ready = await Promise.race([world.ready, deadline]);
+    for (const role of [ready.owner, ready.player]) if (role?.credential) secrets.add(role.credential);
+    return await Promise.race([play(ready, stateHome), deadline]);
+  } catch (error) {
+    if (!(error instanceof RunTimeout || error instanceof AssertionFailed || error?.code === "ERR_ASSERTION")) {
+      console.error(redact(world?.stderrTail.join("\n") ?? ""));
+    }
+    throw error;
+  } finally {
+    clearTimeout(watchdog);
+    if (world) await stopWorld(world);
+    rmSync(stateHome, { recursive: true, force: true });
+  }
 }
