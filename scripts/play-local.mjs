@@ -229,15 +229,19 @@ async function play(ready) {
   ]);
 }
 
-try {
-  const scenes = await runWorld("play-local-", play);
+function onComplete(scenes) {
   for (const { value } of scenes) value?.print();
   const failed = scenes.filter(({ status }) => status === "rejected");
   for (const { reason } of failed.slice(1)) console.error(redact(`FAILED: ${reason?.message ?? reason}`));
   if (failed.length) throw failed[0].reason;
   log("\nPASS: the saved win for 3 of 3 in an AI app and by text message, two players, the candle, the fatal step and the refusals");
-} catch (error) {
+}
+
+function onError(error, tail) {
   const message = error instanceof AssertionFailed || error instanceof RunTimeout ? error.message : error?.stack ?? error;
   console.error(redact(`FAILED: ${message}`));
+  if (tail !== undefined && !(error instanceof AssertionFailed)) console.error(tail);
   process.exitCode = 1;
 }
+
+await runWorld("play-local-", play, { onComplete, onError });

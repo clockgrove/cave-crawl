@@ -85,7 +85,7 @@ export async function stopWorld({ child, exited, closed }) {
 
 export class RunTimeout extends Error {}
 
-export async function runWorld(prefix, play, { env = () => ({}), options = [] } = {}) {
+export async function runWorld(prefix, play, { env = () => ({}), options = [], onComplete, onError }) {
   const stateHome = mkdtempSync(join(tmpdir(), prefix));
   let world;
   let watchdog;
@@ -96,12 +96,12 @@ export async function runWorld(prefix, play, { env = () => ({}), options = [] } 
     });
     const ready = await Promise.race([world.ready, deadline]);
     for (const role of [ready.owner, ready.player]) if (role?.credential) secrets.add(role.credential);
-    return await Promise.race([play(ready, stateHome), deadline]);
+    const result = await Promise.race([play(ready, stateHome), deadline]);
+    // Report completed scenes only if play won the race.
+    onComplete?.(result);
   } catch (error) {
-    if (!(error instanceof RunTimeout || error instanceof AssertionFailed || error?.code === "ERR_ASSERTION")) {
-      console.error(redact(world?.stderrTail.join("\n") ?? ""));
-    }
-    throw error;
+    const tail = error instanceof RunTimeout ? undefined : world?.stderrTail;
+    onError(error, tail && redact(tail.join("\n")));
   } finally {
     clearTimeout(watchdog);
     if (world) await stopWorld(world);

@@ -90,7 +90,14 @@ function inWorld(title, env, options, play) {
   return runWorld("play-drover-", (ready, stateHome) => {
     log(`\n== ${title}`);
     return play(ready, stateHome);
-  }, { env, options });
+  }, {
+    env,
+    options,
+    onError(error, tail) {
+      if (tail !== undefined && !(error instanceof assert.AssertionError)) console.error(tail);
+      throw error;
+    },
+  });
 }
 
 const promptsIn = (stateHome) => join(stateHome, "prompts.jsonl");
