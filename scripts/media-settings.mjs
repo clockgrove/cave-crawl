@@ -12,8 +12,14 @@ const factory = production.mediaFactory;
 const look = read("picture/look.json");
 const set = read("sounds/set.json");
 const files = {};
-for (const [folder, paths] of [["picture", look.pieces], ["sounds", set]]) {
-  for (const file of Object.values(paths)) files[file] = readFileSync(join(packDir, folder, file), "base64");
+for (const file of Object.values(look.pieces)) files[file] = readFileSync(join(packDir, "picture", file), "base64");
+
+// Every job carries all the files. Send full-length recordings at the mixer's
+// 24 kHz rate, retaining both channels of the beds and the original WAVs in Git LFS.
+for (const file of Object.values(set)) {
+  const wav = new wavefile.WaveFile(readFileSync(join(packDir, "sounds", file)));
+  wav.toSampleRate(24_000);
+  files[file] = Buffer.from(wav.toBuffer()).toString("base64");
 }
 
 // A free clip represents light, even when the player cannot identify the room.
@@ -21,9 +27,9 @@ for (const [folder, paths] of [["picture", look.pieces], ["sounds", set]]) {
 for (const [light, source] of Object.entries({ daylight: "rim", lantern: "gullet", dark: "hum" })) {
   const wav = new wavefile.WaveFile(Buffer.from(files[source + ".wav"], "base64"));
   const rate = wav.fmt.sampleRate;
-  const channels = wav.getSamples(false).map((channel) => channel.slice(0, 10 * rate));
+  const [channel] = wav.getSamples(false);
   const bed = new wavefile.WaveFile();
-  bed.fromScratch(1, rate, wav.bitDepth, channels[0]);
+  bed.fromScratch(1, rate, wav.bitDepth, channel.slice(0, 10 * rate));
   files[look.sounds["light." + light]] = Buffer.from(bed.toBuffer()).toString("base64");
 }
 

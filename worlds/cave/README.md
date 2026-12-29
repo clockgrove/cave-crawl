@@ -72,7 +72,7 @@ Send `presents: "both"` on `play_look` or `play_act` and choose `turnMedia`. The
 
 `picture/look.json` holds it all: the pieces and where things stand, one storyteller's voice (`Charon`, with a delivery for the dark and one for the line where the hum breaks off), and which sound goes with each place, act and way. The drover and other players speak with the same voice, each in a delivery of their own.
 
-`sounds/` holds the twelve recordings. `sounds.json` records how each was made, and `set.json` gives each the name the look file calls it by. They are AI-made and carry a SynthID mark, which stays. To put in a better version of one, replace its `.wav` (at most 4 MiB) and its entry in `sounds.json`. Run `node scripts/media-settings.mjs --write` from the repository root after changing the look, the set or a source file. The production manifest embeds these inputs as required by Clockgrove. Run the same command without `--write` to check them.
+`sounds/` holds the twelve recordings. `sounds.json` records how each was made, and `set.json` gives each the name the look file calls it by. They are AI-made and carry a SynthID mark, which stays. To put in a better version of one, replace its `.wav` (at most 4 MiB) and its entry in `sounds.json`. Run `node scripts/media-settings.mjs --write` from the repository root after changing the look, the set or a source file. The production manifest embeds the full recordings at the mixer's 24 kHz sample rate and ten-second excerpts for the free clips. The originals stay in Git LFS. Run the same command without `--write` to check them.
 
 Two things to know when you edit:
 
