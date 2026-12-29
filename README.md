@@ -26,7 +26,7 @@ This repository holds everything specific to the cave crawl:
 - [`worlds/cave`](worlds/cave): the humming stone world pack (manifest, resources, scenarios and goldens). Its [README](worlds/cave/README.md) has the map, the points and a walkthrough.
 - `scripts/play-local.mjs`: a scripted client that starts the world locally and plays it to a win, as an AI app and as a texting program.
 - `scripts/play-drover.mjs`: a scripted client that talks to the drover and checks what they know.
-- `scripts/check-media.mjs`: plays the cave with pictures and sound on and compares each turn's with its words. It runs the engine's own media desk (`scripts/local-desk.mjs`) with a stand-in for its models (`scripts/stand-in-voice.mjs`), so it needs no key and spends nothing.
+- `scripts/check-media.mjs` plays the local world through `/mcp` with its own media factory. The provider stand-ins in `scripts/stand-in-voice.mjs` need no key and spend nothing.
 
 The world is pure data: a world pack the engine loads. Engine, runtime, protocol and tool code lives in Clockgrove, never here. Its places, characters, puzzles and lines are original, never copied from a classic adventure.
 

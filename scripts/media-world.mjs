@@ -17,12 +17,12 @@ export function mediaWorld(dir, mode) {
   writeFileSync(calls, "");
   writeFileSync(join(factory, "clockgrove-media.mjs"), `
     process.env.STAND_IN_CALLS = ${JSON.stringify(calls)};
-    if (${mode === "down"} && process.env.AI_GATEWAY_API_KEY) throw new Error("Factory unavailable");
+    if (${mode === "down"}) throw new Error("Factory unavailable");
     await import("${new URL("./stand-in-voice.mjs", import.meta.url)}");
     await import("${new URL("clockgrove-media.mjs", published)}");
   `);
   const style = join(dir, "style.json");
-  writeFileSync(style, JSON.stringify(media));
+  writeFileSync(style, JSON.stringify(mode === "spent" ? { ...media, paid: { ...media.paid, allowanceMicrousd: 1 } } : media));
   env.VERCEL_AI_GATEWAY_API_KEY = "stand-in";
   env.NODE_OPTIONS = `--import ${new URL("./stand-in-model.mjs", import.meta.url)}`;
   env.STAND_IN_PROMPTS = join(dir, "prompts");

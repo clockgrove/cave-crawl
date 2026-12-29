@@ -89,7 +89,7 @@ async function win(ready, label, options) {
   check(ended === ending.id && says === ending.says, `ended with ${ended}: ${says}`);
   check(me.score === game.score.points.length && me.score === 3, `final score ${me.score}, expected 3 of 3`);
   const { events } = await player.call("play_why");
-  check(events.some(({ text }) => text === ending.says), "play_why does not tell the ending");
+  check(events.some(({ text }) => text === `${ending.says} You won.`), "play_why does not tell the ending");
   await player.refuse(listen, "world-over", "after the win");
   return player;
 }

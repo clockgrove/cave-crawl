@@ -41,6 +41,24 @@ function ownFiles() {
   const { sounds } = read("sounds/sounds.json");
   const files = Object.values(set).sort();
   check(files.join() === sounds.map(({ file }) => file).sort().join(), `set.json names ${files}, not the recorded sounds`);
+  check(files.length === 12, "expected twelve recordings");
+  const { places, ways, acts, sounds: standing } = look.radio;
+  const cues = {
+    "hut.wav": places["Drover's Hut"].ambience,
+    "rim.wav": places["The Rim"].ambience,
+    "gullet.wav": places["The Gullet"].ambience,
+    "shingle.wav": places["The Shingle"].ambience,
+    "hum.wav": standing[hum.description],
+    "climb.wav": ways.up,
+    "shingle-steps.wav": "footsteps." + places["The Shingle"].floor,
+    "lantern-lift.wav": acts.pickup[LANTERN],
+    "lantern-light.wav": acts.light[LANTERN],
+    "lantern-out.wav": acts.extinguish[LANTERN],
+    "stone-lift.wav": acts.pickup[STONE],
+    "stone-sill.wav": acts.put[STONE],
+  };
+  check(ways.down === undefined, "down overrides the Shingle floor");
+  for (const [file, cue] of Object.entries(cues)) check(set[cue] === file, "wrong recording for " + cue);
   const voices = new Set([look.radio.narrator, ...Object.values(look.radio.voices)].map(({ model, voice }) => `${model} ${voice}`));
   check([...voices].join() === "google/gemini-3.8-flash-tts Charon", `the voices are ${[...voices]}`);
 }
@@ -511,8 +529,12 @@ async function requests(ready, mode) {
       check(off.test(notice(blocks)) && blocks.length === 1, "missing media-off explanation");
     return;
   }
-  check(has(turn, "image") && has(turn, "audio"), notice(turn));
-  check(notice(turn).includes("Clip transcript: You are in Drover's Hut, in daylight."), "wrong guest clip");
+  if (mode === "down") {
+    check(notice(turn).includes("Picture unavailable.") && notice(turn).includes("Sound clip unavailable."), notice(turn));
+  } else {
+    check(has(turn, "image") && has(turn, "audio"), notice(turn));
+    check(notice(turn).includes("Clip transcript: You are in Drover's Hut, in daylight."), "wrong guest clip");
+  }
   let art = await lookFor("painting");
   for (let i = 0; i < 40 && notice(art).startsWith("The world is still painting"); i++) {
     await new Promise((done) => setTimeout(done, 1500));
@@ -527,6 +549,7 @@ async function requests(ready, mode) {
   } else {
     check(notice(art).includes("Painting unavailable."), notice(art));
     check(!has(play, "audio") && notice(play).includes("Radio play unavailable."), notice(play));
+    if (mode === "spent") check(/budget|allowance/i.test(notice(play)), notice(play));
   }
   log(`PASS: guest picture, clip, painting and radio requests (${mode})`);
 }

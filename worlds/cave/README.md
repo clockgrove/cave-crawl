@@ -65,14 +65,14 @@ The hum stops on command 4: the lantern lit in the Gullet lights the Shingle too
 
 ## Pictures and sound
 
-When a player asks for them, each `play_look` and `play_act` carries `turnMedia` (`pictures`, `sound` or `both`) and `presents`. The world's [media desk](https://github.com/clockgrove/clockgrove/blob/main/docs/protocols/media-desk.md) then sends, beside the words:
+Send `presents: "both"` on `play_look` or `play_act` and choose `turnMedia`. The world sends words even when media is unavailable. Ask for `pictures` for a drawing, `sound` for a ten-second clip of the light conditions, or `both` for those two together. Ask for `painting` for checked art of the scene or `radio` for a spoken turn. Look again to collect a pending painting. For a pending radio play, pass the returned `clip` to `play_look`.
 
 - **A picture**, drawn from the files in `picture/` with no model and at no cost: a block print in three inks (soot black `#17130f`, slate blue `#4f687c` and lantern orange `#e2792a`) on cream paper. Orange is only ever light. In the dark it is one dark sheet, the same everywhere, and its description names only ways the player has already been. After the win the stone is on the sill.
 - **A radio play** of the turn: the place, the sound of what you did, the words read aloud, and the hum as far off as it is and from its own side. Lighting the lantern near the stone cuts it dead.
 
 `picture/look.json` holds it all: the pieces and where things stand, one storyteller's voice (`Charon`, with a delivery for the dark and one for the line where the hum breaks off), and which sound goes with each place, act and way. The drover and other players speak with the same voice, each in a delivery of their own.
 
-`sounds/` holds the twelve recordings. `sounds.json` records how each was made, and `set.json` gives each the name the look file calls it by. They are AI-made and carry a SynthID mark, which stays. To put in a better version of one, replace its `.wav` (at most 4 MiB) and its entry in `sounds.json`. Nothing else changes.
+`sounds/` holds the twelve recordings. `sounds.json` records how each was made, and `set.json` gives each the name the look file calls it by. They are AI-made and carry a SynthID mark, which stays. To put in a better version of one, replace its `.wav` (at most 4 MiB) and its entry in `sounds.json`. Run `node scripts/media-settings.mjs --write` from the repository root after changing the look, the set or a source file. The production manifest embeds these inputs as required by Clockgrove. Run the same command without `--write` to check them.
 
 Two things to know when you edit:
 
@@ -85,29 +85,23 @@ Two things to know when you edit:
 node scripts/check-media.mjs                  # add --keep <directory> to save every picture and clip
 ```
 
-It plays the 12 commands, two wandering routes and two players in the dark, through the play tools of a local world. It compares every picture, description, clip and transcript with that turn's words, and measures the hum in the clips. Then it wins with media off, the budget spent and the desk down, and checks that the words are the same. It takes two to four minutes, and needs PostgreSQL 18 with pgvector and network access: the media desk isn't in the `clockgrove` package, so it gets the engine at `CLOCKGROVE_COMMIT` from GitHub into a temporary folder and installs it. It calls no real model: a stand-in speaks each line as a tone. `pnpm check` and CI don't run it.
+The script starts the installed Clockgrove CLI with PostgreSQL 18 and pgvector. No model key is needed. Each job runs the published factory with a stand-in at the model gateway. The narrator reads each line as a high tone so the test can measure the hum separately.
 
-Every turn with anything to hear must have a clip.
+Use `--suite wins` for solo and joint wins with media off and on, `--suite requests` for the guest media requests and their explanations on failure, or `--suite radio` for the winning walk, two wandering routes and two players in the dark. The last compares pictures, descriptions and transcripts with each turn and measures the hum in the actual mix.
 
-### Turn it on in the live cave
+### Production
 
-The media desk is part of the normal deploy, set by `mediaDesk` in `deploy/environments/production.json`: pictures and sound on, uploads off, and $20 to spend. When that is spent the cave plays on in words. Before the first deploy with it, the owner:
-
-1. Lets the environment's `CLOUDFLARE_API_TOKEN` also do **Account › Containers: Edit**.
-2. Makes an R2 API token with Object Read & Write on the bucket `clockgrove-cave-humming-stone--production--media` alone. The first deploy makes that bucket, so don't make it by hand. If Cloudflare won't scope a token to a bucket that isn't there yet, use a wider token for that deploy and replace it with a bucket-only one straight after.
-3. Adds four secrets to the GitHub environment `production`: `MEDIA_DESK_STORE_ACCESS_KEY_ID` and `MEDIA_DESK_STORE_SECRET_ACCESS_KEY` (that token's), `MEDIA_DESK_AI_GATEWAY_API_KEY` (a Vercel AI Gateway key) and `MEDIA_DESK_OWNER_TOKEN` (any random text of 16 characters or more).
-
-The engine's [runbook](https://github.com/clockgrove/clockgrove/blob/main/docs/runbooks/media-desk-deploy.md) has the rest, with how to turn it off.
+`deploy/environments/production.json` sets the [world factory](https://github.com/clockgrove/clockgrove/blob/main/docs/protocols/settings.md) allowance to $20 with a $0.36 limit per job. A painting can reserve $0.30 and two reads of $0.03 each. The factory uses the runtime model gateway. Players cannot upload files. The world's own drawings and light clips need no paid model.
 
 ### Record a live game
 
 Two whole games prove it for real, on [#97](https://github.com/clockgrove/cave-crawl/issues/97): one in the Claude app and one by text message on a real phone. For each:
 
-1. Read what the desk has spent so far: `spentMicrousd` (millionths of a dollar) in the answer of `GET https://cave.clockgrove.dev/media-desk/owner/counts`, with the header `Authorization: Bearer <MEDIA_DESK_OWNER_TOKEN>`. Never paste the token anywhere public.
+1. Record the start time and the current spend in the model gateway's usage report.
 2. Start a screen recording. In the Claude app, add the connector, say "start a game in the cave, with pictures and sound", and play the 12 commands of the walkthrough, one message each. By text message, start the same game with the texting program and send the same 12, one text each.
 3. From the recording, write one row for each turn: the command; what arrived, in the order it arrived (words, picture, clip); and the seconds from sending to each. Say so where something didn't come, and what came in its place.
 4. For each turn, look and listen: the picture and clip say no more than the words, the dark is only dark, the hum stops on command 4, returns on command 6, and the last picture has the stone on the sill.
-5. Read `spentMicrousd` again. The difference is what the desk counted for the game. Check it against the Vercel AI Gateway's own usage page for that time, and give the providers' figure as the total.
+5. Check the gateway's usage for that time window and record the total for the game.
 6. Post both tables, the two totals, the date and the deployed commit on #97. Leave out phone numbers, tokens and game links.
 
 | Command | Arrived, in order | Words after | Picture after | Clip after | Matches the words |
