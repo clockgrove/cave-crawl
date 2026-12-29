@@ -58,6 +58,11 @@
     "thing:visitor-object-3": "pieces/stone.svg",
     "thing:visitor-group-2": "pieces/pebbles.svg"
   },
+  "sounds": {
+    "light.daylight": "daylight.wav",
+    "light.lantern": "lantern.wav",
+    "light.dark": "dark.wav"
+  },
   "radio": {
     "narrator": {
       "model": "google/gemini-3.8-flash-tts",
@@ -103,6 +108,7 @@
       "You hear a low, steady hum": "low-steady-hum"
     },
     "acts": {
+      "drop": { "cave.lantern": null, "visitor-object-3": null },
       "pickup": {
         "cave.lantern": "lantern-taken",
         "visitor-object-3": "stone-taken"
@@ -119,7 +125,6 @@
     },
     "ways": {
       "up": "climb",
-      "down": "climb",
       "north": "footsteps.dark",
       "south": "footsteps.dark"
     }
