@@ -5,3 +5,6 @@ minimumReleaseAgeExclude:
 allowBuilds:
   esbuild: false
   workerd: false
+overrides:
+  # miniflare pins 8.23.1, which GHSA-w7p6-25gg-jppr and GHSA-rx28-c24h-x234 cover.
+  "miniflare>ws": "8.23.4"
