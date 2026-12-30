@@ -30,11 +30,11 @@ export function childEnv(stateHome) {
 }
 
 // Starts the local world and resolves with its ready line; diagnostics stay in a tail buffer.
-export function startWorld(env, options = []) {
+export function startWorld(env, options = [], cwd = repo) {
   const child = spawn(
     join(repo, "node_modules/.bin/clockgrove"),
     ["world", "dev", "--pack", packDir, "--port", "0", ...options],
-    { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] },
+    { cwd, env, stdio: ["ignore", "pipe", "pipe"] },
   );
   const stderrTail = [];
   createInterface({ input: child.stderr }).on("line", (line) => {

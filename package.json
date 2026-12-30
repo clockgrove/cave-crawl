@@ -9,9 +9,13 @@
     "check": "bash scripts/check-pack.sh"
   },
   "devDependencies": {
-    "@clockgrove/client": "0.126.0",
+    "@clockgrove/client": "0.160.0",
+    "@clockgrove/media-factory": "0.52.0",
     "@modelcontextprotocol/client": "2.6.0",
-    "clockgrove": "0.406.0",
+    "clockgrove": "0.537.0",
+    "mpg123-decoder": "1.0.3",
+    "sharp": "0.35.6",
+    "wavefile": "11.0.0",
     "wrangler": "4.176.0"
   }
 }

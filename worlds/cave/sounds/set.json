@@ -2,6 +2,7 @@
   "climb": "climb.wav",
   "clicking-shingle": "shingle.wav",
   "footsteps.shingle": "shingle-steps.wav",
+  "footsteps.stone": "climb.wav",
   "lantern-lit": "lantern-light.wav",
   "lantern-put-out": "lantern-out.wav",
   "lantern-taken": "lantern-lift.wav",

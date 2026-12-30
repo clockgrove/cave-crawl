@@ -1,20 +1,19 @@
-// Preloaded into the media desk (NODE_OPTIONS=--import) by local-desk.mjs. It answers the model gateway's
-// calls itself, so nothing leaves the machine and nothing is spent. A line is "spoken" as a high tone, so the
+// Stand-ins for the factory gateway. Only the provider responses are synthetic.
+// A line is spoken as a high tone so the
 // real mixer's low hum can be measured beside it, and the line check gets back the words that clip was made
 // from. Each call is recorded in STAND_IN_CALLS. Any other request to the gateway is refused.
 
 import { appendFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { join } from "node:path";
-
-// The desk's own WAV library: the desk runs in the engine's folder.
-const { WaveFile } = createRequire(join(process.cwd(), "apps/media-desk/package.json"))("wavefile");
+import { fileURLToPath } from "node:url";
+import wavefile from "wavefile";
+import sharp from "sharp";
+const { WaveFile } = wavefile;
 
 const GATEWAY_ORIGIN = "https://ai-gateway.vercel.sh";
 const RATE = 24_000;
 /** The tone each line is spoken as, in Hz: far above the hum's 130 Hz and its overtones. */
 const VOICE_HZ = 5_000;
-const realFetch = globalThis.fetch;
+
 /** Each spoken line's words by its length in milliseconds, which no two lines share. */
 const spoken = new Map();
 
@@ -47,21 +46,65 @@ function speak(headers, { text, voice, instructions }) {
   return { audio: wav(milliseconds).toString("base64"), warnings: [], providerMetadata: { gateway: { cost: "0.0001", generationId: "stand-in" } } };
 }
 
+const completion = { finishReason: { unified: "stop" }, usage: { inputTokens: { total: 10 }, outputTokens: { total: 10 } } };
+let painted = false;
+
 function hearBack({ prompt }) {
   const [clip] = prompt[0].content.filter(({ type }) => type === "file");
   const transcript = spoken.get(lengthOf(Buffer.from(clip.data.data, "base64")));
   return {
+    ...completion,
     content: [{ type: "text", text: JSON.stringify({ clear: transcript !== undefined, transcript: transcript ?? "" }) }],
     providerMetadata: { gateway: { cost: "0.0001", generationId: "stand-in" } },
   };
 }
 
+const localFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
-  if (url.origin !== GATEWAY_ORIGIN) return realFetch(input, init);
+  if (url.protocol === "data:") return localFetch(input, init);
+  if (url.origin !== GATEWAY_ORIGIN) throw new Error("Unexpected factory network call");
   const body = JSON.parse(await new Response(init.body).text());
   if (url.pathname.endsWith("/speech-model")) return Response.json(speak(new Headers(init.headers), body));
+  if (url.pathname.endsWith("/image-model")) {
+    painted = true;
+    appendFileSync(process.env.STAND_IN_CALLS, JSON.stringify({ painting: body.prompt }) + "\n");
+    const hut = new URL("../worlds/cave/picture/pieces/scene-hut.svg", import.meta.url);
+    const bytes = await sharp(fileURLToPath(hut))
+      .extract({ left: 0, top: 1024, width: 1024, height: 1024 })
+      .withXmp('<x:xmpmeta xmlns:x="adobe:ns:meta/">trainedAlgorithmicMedia</x:xmpmeta>')
+      .png()
+      .toBuffer();
+    return Response.json({
+      images: [bytes.toString("base64")],
+      warnings: [],
+      providerMetadata: { gateway: { cost: "0.01", generationId: "stand-in" } },
+    });
+  }
+  if (url.pathname.endsWith("/language-model") && JSON.stringify(body.prompt).includes("Read this picture")) {
+    // The reader sees the engine qualification board first and then the opening hut.
+    const pieces = painted ? [
+      { kind: "place", words: "Drover's Hut" },
+      { kind: "way", words: "north" },
+      { kind: "thing", words: "lantern", lit: false },
+      { kind: "thing", words: "sill" },
+      { kind: "person", words: "Corrie Tarrow" },
+    ] : [
+      { kind: "place", words: "Long cave" },
+      { kind: "way", words: "Bat hall" },
+      { kind: "thing", words: "Coin", number: 2 },
+      { kind: "thing", words: "Rope" },
+      { kind: "thing", words: "Chest" },
+      { kind: "thing", words: "Key", holder: "Chest" },
+    ];
+    appendFileSync(process.env.STAND_IN_CALLS, '{"read":true}\n');
+    return Response.json({
+      ...completion,
+      content: [{ type: "text", text: JSON.stringify({ light: painted ? "daylight" : "lantern", pieces }) }],
+      providerMetadata: { gateway: { cost: "0.0001", generationId: "stand-in" } },
+    });
+  }
   if (url.pathname.endsWith("/language-model")) return Response.json(hearBack(body));
-  appendFileSync(process.env.STAND_IN_CALLS, `${JSON.stringify({ refused: url.pathname, body })}\n`);
+  appendFileSync(process.env.STAND_IN_CALLS, `${JSON.stringify({ refused: url.pathname })}\n`);
   return new Response("{}", { status: 400 });
 };
