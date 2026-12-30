@@ -39,7 +39,7 @@ function ownFiles() {
     check(!other, `${key} is drawn in ${other}, which is none of the three inks or the paper`);
   }
   const { sounds } = read("sounds/sounds.json");
-  const files = Object.values(set).sort();
+  const files = [...new Set(Object.values(set))].sort();
   check(files.join() === sounds.map(({ file }) => file).sort().join(), `set.json names ${files}, not the recorded sounds`);
   check(files.length === 12, "expected twelve recordings");
   const { places, ways, acts, sounds: standing } = look.radio;
@@ -59,6 +59,7 @@ function ownFiles() {
   };
   check(ways.down === undefined, "down overrides the Shingle floor");
   for (const [file, cue] of Object.entries(cues)) check(set[cue] === file, "wrong recording for " + cue);
+  check(set["footsteps." + places["The Gullet"].floor] === "climb.wav", "climbing down into the lit Gullet has no recording");
   const voices = new Set([look.radio.narrator, ...Object.values(look.radio.voices)].map(({ model, voice }) => `${model} ${voice}`));
   check([...voices].join() === "google/gemini-3.8-flash-tts Charon", `the voices are ${[...voices]}`);
 }
@@ -283,6 +284,11 @@ class Watcher {
     const turn = { where, answer, line, image, alt };
 
     const clips = files("audio");
+    // A refused act changed nothing, so it costs nothing: its reason comes in words alone.
+    if (answer.outcome?.status === "refused") {
+      check(!clips.length && !answer.clip, `${where}: a clip came for a refused act: ${came}`);
+      return { ...turn, transcript: "(refused)" };
+    }
     // With no line, no hum and no sound of its own act, a turn has nothing to hear.
     const quiet = !saidOn(answer).length && !answer.look.heard?.length && !actSound(answer);
     if (quiet) {

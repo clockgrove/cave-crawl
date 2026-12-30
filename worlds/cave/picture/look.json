@@ -97,7 +97,8 @@
         "ambience": "wind-in-the-heather"
       },
       "The Gullet": {
-        "ambience": "ticking-water"
+        "ambience": "ticking-water",
+        "floor": "stone"
       },
       "The Shingle": {
         "ambience": "clicking-shingle",
