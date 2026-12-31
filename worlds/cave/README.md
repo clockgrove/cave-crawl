@@ -34,7 +34,7 @@ What they know is written in `behavior.json` (`stances`), a line for each subjec
 
 Time in the cave moves only while someone plays, and a waiting player can pass it. The candle burns a minute for every minute the lantern is lit, and none while it is out. A look says how much is left. When it is gone the lantern won't light again; without its light you can't find the way below the Gullet, so start a new cave.
 
-There is nothing to drink here. After about an hour your body grows thirsty and then starts to fail, far longer than a game takes. Nothing kills you unasked: when your body has no health left you may choose to let it die. The world first refuses, warns "This will end your body's life permanently.", and does it only when you confirm that same warning. All of this is the engine's own rules with the numbers in `behavior.json`.
+There is nothing to drink here. After about an hour your body grows thirsty and then starts to fail, far longer than a game takes. But nobody dies here, however long you stay. All of this is the engine's own rules with the numbers in `behavior.json`.
 
 ## Points
 
@@ -175,6 +175,6 @@ Version 1 was a private game. Version 2 plays as a private world on Clockgrove's
 | In the saved win, steps 8 to 11 no longer name the humming stone among what is carried. | A living look lists what you carry by id. The answer to listening names the stone, and the replay does not read names from there. |
 | Corrie says what they know in the written lines, with models off too, and the answer says they have always known it. | On the living path a resident's knowledge is a set of lines the author wrote. |
 | Corrie no longer hears the hum stop and start, or sees you by number. | The engine tells its residents of people and things, not of standing sounds. |
-| A body thirsts, and there is a warning before it dies. | The living path's own rules for a body, with this pack's numbers. |
+| A body thirsts and weakens, but never dies. | The living path's own rules for a body, with this pack's numbers. |
 
 Version 2.1.0 adds pictures and sound: `visitors.json` allows them to every player, and lists the sill first. The words, the 12 commands and the points are the same.

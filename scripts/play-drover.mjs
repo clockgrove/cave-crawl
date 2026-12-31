@@ -50,8 +50,8 @@ async function withModelsOff(ready) {
 
 async function withStandIn(ready, prompts) {
   const told = () => {
-    const { system, user } = prompts().at(-1);
-    const scene = system.split("You perceive:\n")[1].split("\n\n")[0].split("\n");
+    const { user } = prompts().at(-1);
+    const scene = user.split("You perceive:\n")[1].split("\n\n")[0].split("\n");
     return { scene, saw: scene.filter((line) => line.startsWith("You saw")), user };
   };
   const player = await Player.start(ready, "A stand-in model");
