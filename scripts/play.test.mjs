@@ -55,7 +55,7 @@ for (const script of ["local", "drover"]) {
     assert.equal(status, 0, stderr);
     assert.equal(stderr, "");
     const ending = script === "local"
-      ? "the saved win for 3 of 3 in an AI app and by text message, two players, the candle, the fatal step and the refusals"
+      ? "the saved win for 3 of 3 in an AI app and by text message, two players, the candle, a body that never dies and the refusals"
       : "the drover's written answers, what they are told before and after, and what they remember on returning";
     assert.ok(stdout.endsWith(`\nPASS: ${ending}\n`));
   });

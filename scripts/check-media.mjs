@@ -125,10 +125,7 @@ function transcriptMatches(transcript, turn, where) {
 /** The description the turn's own look gives, and nothing beside it. `names` are the things named to this player so far. */
 function descriptionOf({ look: here }, names) {
   const dark = here.light === "dark";
-  const state = ({ lit, container }) => {
-    const notes = [container && `held by ${container.name}`, lit !== undefined && (lit ? "lit" : "not lit")].filter(Boolean);
-    return notes.length ? ` (${notes.join(", ")})` : "";
-  };
+  const state = ({ container }) => (container ? ` (held by ${container.name})` : "");
   const people = [
     ...here.people.map(({ name }) => `${name} (visitor)`),
     ...(here.residents ?? []).map(({ name }) => `${name} (inhabitant)`),
@@ -137,12 +134,14 @@ function descriptionOf({ look: here }, names) {
   const things = here.things.filter(({ id }) => !residents.has(id)).map((thing) => thing.name + state(thing));
   // In the dark the look names no place, only the ways the player has been (darkWays).
   const ways = here.exits.map(({ id, name }) => (name ? `${id} to ${name}` : id));
-  const lightWords = { daylight: "in daylight", lantern: "by lantern light", dark: "in the dark" }[here.light];
-  const carried = (here.inventory ?? []).map((id) => names.get(id) + (id === LANTERN ? ` (${names.lit ? "lit" : "not lit"})` : ""));
+  const lightWords = dark ? "in the dark" : here.lightWords;
+  const carried = (here.inventory ?? []).map((id) => names.get(id));
   const list = (entries, none) => (entries.length ? entries.join(", ") : none);
+  const known = new Map([...names, ...here.things.map(({ id, name }) => [id, name])]);
+  const facts = (here.visibleFacts ?? []).filter(({ fact }) => look.facts.includes(fact)).map(({ subject, words }) => ` ${known.get(subject)}: ${words}`);
   return (
     `You are in ${here.place.name}, ${lightWords}. Ways out: ${list(ways, "none you can see")}. ` +
-    `Here: ${list(things, "nothing you can see")}. You carry: ${list(carried, "nothing")}. With you: ${list(people, "no one")}.`
+    `Here: ${list(things, "nothing you can see")}. You carry: ${list(carried, "nothing")}. With you: ${list(people, "no one")}.${facts.join("")}`
   );
 }
 
@@ -160,7 +159,7 @@ function readers() {
     const place = async (thing, slot, up) => {
       const [x, y] = look.slots.things[slot];
       const [w, h] = look.token;
-      const key = thing.lit ? "thing.lit" : `thing:${thing.id}`;
+      const key = thing.lit ? `thing:${thing.id}@burning=burning` : `thing:${thing.id}`;
       layers.push({ input: await piece(key), left: (width >> 1) + x - (w >> 1), top: (height >> 1) + y - (h >> 1) * (1 + up) });
     };
     const loose = things.filter(({ container }) => !container);
@@ -174,11 +173,12 @@ function readers() {
     /** How much of the picture, from 0 to 1, is not what the words allow. */
     async beyondWords(image, turn) {
       const [made, wanted] = await Promise.all([pixels(image), allowed(turn)]);
-      check(made.length === wanted.length, `a picture of ${made.length} bytes, expected ${wanted.length}`);
+      // Below the place comes a strip with the light and what is lit, in the words the description gives.
+      check(made.length >= wanted.length, `a picture of ${made.length} bytes, expected at least ${wanted.length}`);
       let differ = 0;
-      for (let i = 0; i < made.length; i += 3)
+      for (let i = 0; i < wanted.length; i += 3)
         if (Math.max(...[0, 1, 2].map((c) => Math.abs(made[i + c] - wanted[i + c]))) > 60) differ += 1;
-      return differ / (made.length / 3);
+      return differ / (wanted.length / 3);
     },
     async listen(audio) {
       const decoder = new MPEGDecoder();
@@ -221,8 +221,8 @@ function hear(clip) {
     /** The hum in half a second just before the voice begins, and through the second after it ends. */
     before: begins === undefined ? undefined : humIn(Math.max(0, begins - 0.6), begins - 0.1),
     after: humIn(ends + 0.1, seconds - 0.1),
-    /** The hum against the voice while it speaks, which is mixed at one distance on every turn. */
-    beside: begins === undefined ? undefined : humIn(begins + 0.1, ends - 0.1) - voiceIn(begins + 0.1, ends - 0.1),
+    /** The hum once the voice ends against that voice, which is mixed at one distance on every turn. A hum can start after its line. */
+    beside: begins === undefined ? undefined : humIn(ends + 0.1, seconds - 0.1) - voiceIn(begins + 0.1, ends - 0.1),
   };
 }
 
@@ -468,7 +468,7 @@ function voicesMatch(calls) {
 }
 
 const plain = (answer) =>
-  JSON.stringify([answer.outcome, answer.look, answer.perceived, answer.speech]).replaceAll(
+  JSON.stringify([{ ...answer.outcome, changeNumber: undefined }, answer.look, answer.perceived, answer.speech]).replaceAll(
     /persona-guest-[0-9a-f]+|Guest [0-9a-f]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,
     "<id>",
   );

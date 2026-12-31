@@ -23,8 +23,9 @@ export function check(condition, message) {
 }
 
 // A system PostgreSQL 18 goes first on PATH: another copy there may be incomplete.
+// A playtest world lets many scripted players ask at once.
 export function childEnv(stateHome) {
-  const env = { ...process.env, CLOUDFLARE_CF_FETCH_ENABLED: "false", XDG_STATE_HOME: stateHome };
+  const env = { ...process.env, CLOUDFLARE_CF_FETCH_ENABLED: "false", CLOCKGROVE_PLAYTEST: "1", XDG_STATE_HOME: stateHome };
   if (existsSync(POSTGRES_BIN)) env.PATH = `${POSTGRES_BIN}${delimiter}${env.PATH ?? ""}`;
   return env;
 }

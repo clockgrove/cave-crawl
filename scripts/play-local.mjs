@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Serves worlds/cave with the published `clockgrove world dev` and plays it through the play tools of its /mcp:
 // the saved 12-command win with its hum changes and score, the same world by text message and with a friend,
-// the candle that burns down, the warning before a fatal step, and the refusals a player meets.
+// the candle that burns down, a body that never dies, and the refusals a player meets.
 // Usage: node scripts/play-local.mjs   (exit 0 only when every assertion passes)
 
 import { readFileSync } from "node:fs";
@@ -157,12 +157,11 @@ async function care(ready, player, payload) {
   return { commandId, refusal };
 }
 
-// Waiting out the candle also leaves the body at zero health, so one long wait shows both.
 async function burnOut(ready) {
-  const player = await Player.start(ready, "The candle and the fatal step");
+  const player = await Player.start(ready, "The candle, and nobody dies");
   const fatal = { action: { kind: "fatal", agree: ["harm", "fatal"] } };
   const early = await care(ready, player, fatal);
-  check(early.refusal?.code === "not-fatal", `a well body could die: ${early.refusal?.code}`);
+  check(early.refusal?.code === "no-harm", `a well body's fatal step gave ${early.refusal?.code}`);
   await player.accept(take(LANTERN));
   const full = candle(player);
   await player.accept(light);
@@ -176,17 +175,10 @@ async function burnOut(ready) {
   check(candle(player) === 0, `the candle has ${candle(player)} left`);
   await player.refuse(light, "state-condition", "with the candle gone");
 
-  const unagreed = await care(ready, player, { action: { kind: "fatal", agree: ["harm"] } });
-  check(unagreed.refusal?.code === "no-consent", `death without agreeing to it gave ${unagreed.refusal?.code}`);
-  const warned = await care(ready, player, fatal);
-  check(warned.refusal?.code === "confirmation-required", `the fatal step gave ${warned.refusal?.code}, expected a warning`);
-  await player.accept(listen);
-  const stale = await care(ready, player, { ...fatal, confirmCommandId: warned.commandId });
-  check(stale.refusal, "a warning from before the last act still let the body die");
-  const again = await care(ready, player, fatal);
-  const died = await care(ready, player, { ...fatal, confirmCommandId: again.commandId });
-  check(!died.refusal, `the confirmed fatal step was refused: ${died.refusal?.code}`);
-  await player.refuse(go("north"), "policy-denied", "after dying");
+  // The wait also left the body at zero health. It still walks, and nothing may end its life.
+  const spent = await care(ready, player, fatal);
+  check(spent.refusal?.code === "no-harm", `a spent body's fatal step gave ${spent.refusal?.code}`);
+  await player.accept(go("north"));
   return player;
 }
 
@@ -234,7 +226,7 @@ function onComplete(scenes) {
   const failed = scenes.filter(({ status }) => status === "rejected");
   for (const { reason } of failed.slice(1)) console.error(redact(`FAILED: ${reason?.message ?? reason}`));
   if (failed.length) throw failed[0].reason;
-  log("\nPASS: the saved win for 3 of 3 in an AI app and by text message, two players, the candle, the fatal step and the refusals");
+  log("\nPASS: the saved win for 3 of 3 in an AI app and by text message, two players, the candle, a body that never dies and the refusals");
 }
 
 function onError(error, tail) {

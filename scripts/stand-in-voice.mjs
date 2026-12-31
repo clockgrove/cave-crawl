@@ -50,11 +50,13 @@ const completion = { finishReason: { unified: "stop" }, usage: { inputTokens: { 
 let painted = false;
 
 function hearBack({ prompt }) {
-  const [clip] = prompt[0].content.filter(({ type }) => type === "file");
-  const transcript = spoken.get(lengthOf(Buffer.from(clip.data.data, "base64")));
+  const { content } = prompt[0];
+  const [clip] = content.filter(({ type }) => type === "file");
+  const heard = spoken.get(lengthOf(Buffer.from(clip.data.data, "base64")));
+  const right = heard === undefined ? null : content.some(({ text }) => text?.includes(`<script>${JSON.stringify(heard)}</script>`));
   return {
     ...completion,
-    content: [{ type: "text", text: JSON.stringify({ clear: transcript !== undefined, transcript: transcript ?? "" }) }],
+    content: [{ type: "text", text: JSON.stringify({ heard: heard ?? "", right, why: right ? "" : "another line" }) }],
     providerMetadata: { gateway: { cost: "0.0001", generationId: "stand-in" } },
   };
 }
@@ -86,7 +88,7 @@ globalThis.fetch = async (input, init) => {
     const pieces = painted ? [
       { kind: "place", words: "Drover's Hut" },
       { kind: "way", words: "north" },
-      { kind: "thing", words: "lantern", lit: false },
+      { kind: "thing", words: "lantern" },
       { kind: "thing", words: "sill" },
       { kind: "person", words: "Corrie Tarrow" },
     ] : [
@@ -100,7 +102,7 @@ globalThis.fetch = async (input, init) => {
     appendFileSync(process.env.STAND_IN_CALLS, '{"read":true}\n');
     return Response.json({
       ...completion,
-      content: [{ type: "text", text: JSON.stringify({ light: painted ? "daylight" : "lantern", pieces }) }],
+      content: [{ type: "text", text: JSON.stringify({ light: painted ? "daylight" : "illuminated", pieces }) }],
       providerMetadata: { gateway: { cost: "0.0001", generationId: "stand-in" } },
     });
   }

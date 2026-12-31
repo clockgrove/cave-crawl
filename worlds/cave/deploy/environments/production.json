@@ -83,7 +83,7 @@
     "maxInstances": 2,
     "paid": {
       "allowanceMicrousd": 20000000,
-      "limitMicrousd": 360000,
+      "limitMicrousd": 600000,
       "making": {
         "painter": {
           "model": "openai/gpt-image-2.6-sunburst",
@@ -97,10 +97,10 @@
           "maxMicrousd": 30000
         },
         "speech": {
-          "maxMicrousd": 20000
+          "maxMicrousd": 15000
         },
         "check": {
-          "maxMicrousd": 544
+          "maxMicrousd": 20000
         }
       }
     },
@@ -167,13 +167,16 @@
         "people": [],
         "carried": []
       },
+      "facts": [
+        "burning"
+      ],
       "pieces": {
         "new": "pieces/new.svg",
         "person.inhabitant": "pieces/person-inhabitant.svg",
         "person.visitor": "pieces/person-visitor.svg",
         "place.dark": "pieces/place-dark.svg",
         "place.daylight": "pieces/place-daylight.svg",
-        "place.lantern": "pieces/place-lantern.svg",
+        "place.illuminated": "pieces/place-lantern.svg",
         "place.near": "pieces/place-near.svg",
         "scene.dark": "pieces/scene-dark.svg",
         "scene.gullet": "pieces/scene-gullet.svg",
@@ -181,7 +184,7 @@
         "scene.rim": "pieces/scene-rim.svg",
         "scene.shingle": "pieces/scene-shingle.svg",
         "thing": "pieces/thing.svg",
-        "thing.lit": "pieces/lantern-lit.svg",
+        "thing:cave.lantern@burning=burning": "pieces/lantern-lit.svg",
         "you": "pieces/you.svg",
         "thing:cave.lantern": "pieces/lantern.svg",
         "thing:cave.windowsill": "pieces/sill.svg",
@@ -190,7 +193,7 @@
       },
       "sounds": {
         "light.daylight": "daylight.wav",
-        "light.lantern": "lantern.wav",
+        "light.illuminated": "lantern.wav",
         "light.dark": "dark.wav"
       },
       "radio": {

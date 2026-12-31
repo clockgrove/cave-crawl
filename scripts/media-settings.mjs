@@ -24,7 +24,7 @@ for (const file of Object.values(set)) {
 
 // A free clip represents light, even when the player cannot identify the room.
 // The factory requires exactly ten seconds per bed. Radio uses the full recordings.
-for (const [light, source] of Object.entries({ daylight: "rim", lantern: "gullet", dark: "hum" })) {
+for (const [light, source] of Object.entries({ daylight: "rim", illuminated: "gullet", dark: "hum" })) {
   const wav = new wavefile.WaveFile(Buffer.from(files[source + ".wav"], "base64"));
   const rate = wav.fmt.sampleRate;
   const [channel] = wav.getSamples(false);
