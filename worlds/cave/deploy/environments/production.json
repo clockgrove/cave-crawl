@@ -80,6 +80,7 @@
   },
   "disposableData": true,
   "privateWorlds": { "worldsPerPerson": 20 },
+  "playerWords": { "allowanceMicrousd": 5000000 },
   "mediaFactory": {
     "maxInstances": 2,
     "paid": {
