@@ -12,6 +12,9 @@ updates:
     cooldown:
       default-days: 7
       exclude: ["clockgrove/pendulum"]
+    # The pack check wants this workflow at the commit of the Clockgrove version in use: they move together, by hand.
+    ignore:
+      - dependency-name: "clockgrove/clockgrove*"
     groups:
       pendulum:
         applies-to: version-updates
