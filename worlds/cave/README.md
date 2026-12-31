@@ -138,7 +138,7 @@ It runs `clockgrove pack check`, then `clockgrove world playtest replay`, which 
 
 ## Play it locally
 
-Local play needs PostgreSQL 18 with pgvector. A scripted client plays the 12 commands above through the play tools, as an AI app and as a texting program. It checks the win, the hum, two players, the candle, the fatal step and the refusals:
+Local play needs PostgreSQL 18 with pgvector. A scripted client plays the 12 commands above through the play tools, as an AI app and as a texting program. It checks the win, the hum, two players, the candle, a body that never dies and the refusals:
 
 ```sh
 node scripts/play-local.mjs
