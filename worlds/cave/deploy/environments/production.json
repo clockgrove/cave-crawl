@@ -79,6 +79,7 @@
     "safetyRules": []
   },
   "disposableData": true,
+  "privateWorlds": { "worldsPerPerson": 20 },
   "mediaFactory": {
     "maxInstances": 2,
     "paid": {
