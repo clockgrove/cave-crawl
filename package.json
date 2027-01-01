@@ -10,9 +10,9 @@
   },
   "devDependencies": {
     "@clockgrove/client": "0.205.0",
-    "@clockgrove/media-factory": "0.208.0",
+    "@clockgrove/media-factory": "0.211.0",
     "@modelcontextprotocol/client": "2.6.0",
-    "clockgrove": "0.691.0",
+    "clockgrove": "0.696.0",
     "mpg123-decoder": "1.0.3",
     "sharp": "0.35.6",
     "wavefile": "11.0.0",
