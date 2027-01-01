@@ -31,13 +31,11 @@
       "branch": "clockgrove-cave-humming-stone--production--main",
       "database": "clockgrove-cave-humming-stone--production--world",
       "roles": {
-        "guestAdmission": "clockgrove_guest_admission",
         "migrations": "clockgrove_migrator",
         "runtime": "clockgrove_runtime",
         "support": "clockgrove_support",
         "backup": "clockgrove_backup",
-        "management": "clockgrove_management_reader",
-        "worldAuthorization": "clockgrove_world_reader"
+        "management": "clockgrove_management_reader"
       },
       "region": "aws-us-west-2"
     }
