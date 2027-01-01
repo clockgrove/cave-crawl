@@ -71,7 +71,7 @@ globalThis.fetch = async (input, init) => {
   if (url.pathname.endsWith("/image-model")) {
     painted = true;
     appendFileSync(process.env.STAND_IN_CALLS, JSON.stringify({ painting: body.prompt }) + "\n");
-    const hut = new URL("../worlds/cave/picture/pieces/scene-hut.svg", import.meta.url);
+    const hut = new URL("../worlds/cave/picture/pieces/scene-hut.png", import.meta.url);
     const bytes = await sharp(fileURLToPath(hut))
       .extract({ left: 0, top: 1024, width: 1024, height: 1024 })
       .withXmp('<x:xmpmeta xmlns:x="adobe:ns:meta/">trainedAlgorithmicMedia</x:xmpmeta>')

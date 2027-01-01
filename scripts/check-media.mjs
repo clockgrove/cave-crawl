@@ -29,13 +29,21 @@ const listen = { kind: "listen" };
 const INKS = ["#17130f", "#4f687c", "#e2792a"];
 const PAPER = "#f0e5cd";
 
+/** The first colour in a drawing that is none of the inks or the paper. */
+async function strayColour(path) {
+  const pixels = await sharp(path).ensureAlpha().raw().toBuffer();
+  for (let i = 0; i < pixels.length; i += 4) {
+    const colour = `#${pixels.toString("hex", i, i + 3)}`;
+    if (pixels[i + 3] !== 0 && ![...INKS, PAPER].includes(colour)) return colour;
+  }
+}
+
 /** The files that belong to this world, by themselves: no engine needed. */
-function ownFiles() {
+async function ownFiles() {
   check(look.pieces[`thing:${STONE}`] && look.pieces[`thing:${PEBBLES}`], "the look file's handles no longer match visitors.json");
   check(look.radio.acts.pickup[STONE] && look.radio.acts.put[STONE], "the stone's sounds no longer match its handle");
   for (const [key, path] of Object.entries(look.pieces)) {
-    const colours = readFileSync(join(packDir, "picture", path), "utf8").match(/#[0-9a-f]{3,8}\b/gi) ?? [];
-    const other = colours.find((colour) => ![...INKS, PAPER].includes(colour));
+    const other = await strayColour(join(packDir, "picture", path));
     check(!other, `${key} is drawn in ${other}, which is none of the three inks or the paper`);
   }
   const { sounds } = read("sounds/sounds.json");
@@ -626,7 +634,7 @@ const suites = {
 
 try {
   if (keep) mkdirSync(resolve(keep), { recursive: true });
-  ownFiles();
+  await ownFiles();
   if (suite) await suites[suite]();
   else for (const run of Object.values(suites)) await run();
 } catch (error) {

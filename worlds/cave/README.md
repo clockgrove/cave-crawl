@@ -70,13 +70,15 @@ Send `presents: "both"` on `play_look` or `play_act` and choose `turnMedia`. The
 - **A picture**, drawn from the files in `picture/` with no model and at no cost: a block print in three inks (soot black `#17130f`, slate blue `#4f687c` and lantern orange `#e2792a`) on cream paper. Orange is only ever light. In the dark it is one dark sheet, the same everywhere, and its description names only ways the player has already been. After the win the stone is on the sill.
 - **A radio play** of the turn: the place, the sound of what you did, the words read aloud, and the hum as far off as it is and from its own side. Lighting the lantern near the stone cuts it dead.
 
+The drawings are made with [Assetgrove](https://github.com/clockgrove/assetgrove) from one style bible, then printed in exactly those three inks and the paper. They are AI-made.
+
 `picture/look.json` holds it all: the pieces and where things stand, one storyteller's voice (`Charon`, with a delivery for the dark and one for the line where the hum breaks off), and which sound goes with each place, act and way. The drover and other players speak with the same voice, each in a delivery of their own.
 
 `sounds/` holds the twelve recordings. `sounds.json` records how each was made, and `set.json` gives each the name the look file calls it by. They are AI-made and carry a SynthID mark, which stays. To put in a better version of one, replace its `.wav` (at most 4 MiB) and its entry in `sounds.json`. Run `node scripts/media-settings.mjs --write` from the repository root after changing the look, the set or a source file. The production manifest embeds the full recordings at the mixer's 24 kHz sample rate and ten-second excerpts for the free clips. The originals stay in Git LFS. Run the same command without `--write` to check them.
 
 Two things to know when you edit:
 
-- The look file knows the stone and the pebbles by the engine's handles, `visitor-object-3` and `visitor-group-2`. The number is the thing's place in `entities` in `visitors.json`. If you reorder them, change the handles too. The sill stays first there, so that it is always drawn under the window.
+- The look file knows the stone and the pebbles by the engine's handles, `visitor-object-3` and `visitor-group-2`. The number is the thing's place in `entities` in `visitors.json`. If you reorder them, change the handles too. The sill stays first there, so that it is always drawn under the window. The hut's wall is plain there, to leave it room.
 - A thing is drawn only when the words list it. Never draw one into a scene, other than Corrie, who never leaves the hut. The dark sheet must show nothing of the place.
 
 ### Check the pictures and sound
