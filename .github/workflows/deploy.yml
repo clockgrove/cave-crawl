@@ -52,7 +52,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: clockgrove/clockgrove/.github/workflows/deploy.yml@33a12f7f964ea9079ad277e8c4bab7b04b6c0eeb
+    uses: clockgrove/clockgrove/.github/workflows/deploy.yml@37cba34613e5cfd6bf1caec187e20f44d281ea6a
     with:
       world: worlds/cave
       environment: production
