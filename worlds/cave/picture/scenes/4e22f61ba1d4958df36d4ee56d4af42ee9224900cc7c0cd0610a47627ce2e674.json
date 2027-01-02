@@ -1,0 +1,21 @@
+{
+  "scene": {
+    "place": "The Rim",
+    "light": "ambient",
+    "lightWords": "in daylight",
+    "ways": [
+      "down",
+      "south"
+    ],
+    "things": [],
+    "people": []
+  },
+  "recipe": 8,
+  "pictureLookDigest": "7e2d14725ba35339d69d4fc4e3a717ea3d0840fa37212eb7b6fa26534282b562",
+  "painter": "openai/gpt-image-2.6-sunburst",
+  "reader": "google/gemini-3-flash",
+  "spentMicrousd": 98715,
+  "sha256": "bbc66f84d15aa0da70f99d1ae1caa1c43efff04d34aadd552e6eae28d66e594e",
+  "type": "image/jpeg",
+  "alt": "Made by AI. You are in The Rim, in daylight. Ways out: down, south. Here: nothing. With you: no one."
+}

@@ -1,0 +1,39 @@
+{
+  "scene": {
+    "place": "Drover's Hut",
+    "light": "ambient",
+    "lightWords": "in daylight",
+    "ways": [
+      "north"
+    ],
+    "things": [
+      {
+        "name": "humming stone",
+        "holder": "sill",
+        "piece": "thing:visitor-object-3"
+      },
+      {
+        "name": "sill",
+        "spot": [
+          0,
+          150
+        ],
+        "piece": "thing:cave.windowsill"
+      }
+    ],
+    "people": [
+      {
+        "name": "Corrie Tarrow",
+        "kind": "inhabitant"
+      }
+    ]
+  },
+  "recipe": 8,
+  "pictureLookDigest": "7e2d14725ba35339d69d4fc4e3a717ea3d0840fa37212eb7b6fa26534282b562",
+  "painter": "openai/gpt-image-2.6-sunburst",
+  "reader": "google/gemini-3-flash",
+  "spentMicrousd": 110163,
+  "sha256": "b1ef75e3d3629ad049a9878fa82672038f9f5ee1fc00bc0100dc829f532e04c9",
+  "type": "image/jpeg",
+  "alt": "Made by AI. You are in Drover's Hut, in daylight. Ways out: north. Here: humming stone held by sill, sill. With you: Corrie Tarrow (inhabitant)."
+}
