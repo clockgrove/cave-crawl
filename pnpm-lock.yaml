@@ -170,17 +170,17 @@ importers:
   .:
     devDependencies:
       '@clockgrove/client':
-        specifier: 0.216.0
-        version: 0.216.0
+        specifier: 0.218.0
+        version: 0.218.0
       '@clockgrove/media-factory':
-        specifier: 0.263.0
-        version: 0.263.0
+        specifier: 0.285.0
+        version: 0.285.0
       '@modelcontextprotocol/client':
         specifier: 2.6.0
         version: 2.6.0
       clockgrove:
-        specifier: 0.748.0
-        version: 0.748.0(wrangler@4.176.2(@types/node@18.19.130))
+        specifier: 0.770.0
+        version: 0.770.0(wrangler@4.176.2(@types/node@18.19.130))
       mpg123-decoder:
         specifier: 1.0.3
         version: 1.0.3
@@ -196,13 +196,13 @@ importers:
 
 packages:
 
-  '@clockgrove/client@0.216.0':
-    resolution: {integrity: sha512-N+2ONaWkFENUMsTFMO/73ZiEYQXPesQeaTJMKcqYfDxo59GRDwb8woeAseUPiptoQ0dhz7iWU+mht9QxyE8K9Q==}
+  '@clockgrove/client@0.218.0':
+    resolution: {integrity: sha512-FkmJoXyydQS0yBmM1bP0UO9DBG8n0Lq6bE4wDFdIA0BooYc1TVjqLMoof3Y4jvOLyYHjx9JG0Llk+AopaInKMA==}
     engines: {node: '>=24.0.0'}
     hasBin: true
 
-  '@clockgrove/media-factory@0.263.0':
-    resolution: {integrity: sha512-6slbvbW/XBrnrZvvpa9yZPwtMvK1f2FdkjYRwYdO6j50imyr34msNpp891rSLFTingJjb/5K/1M7JmE9YlrmKA==}
+  '@clockgrove/media-factory@0.285.0':
+    resolution: {integrity: sha512-SBGw/8D+KBshcad9mzHY35Lx6WH0bGRasd8G4lRRr0/TaewldtOiZ81jFu56C1q0cxg+fiqZ42WLnmmNcC4Sow==}
     engines: {node: '>=24.0.0'}
     hasBin: true
     bundledDependencies:
@@ -830,8 +830,8 @@ packages:
     resolution: {integrity: sha512-dLitG79d+GV1Nb/VYcCDFivJeK1hiukt9QjRNVOsUtTy1rR1YJsmpGGTZ3qJos+uw7WmWF4wUwBd9jxjocFC2w==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
-  clockgrove@0.748.0:
-    resolution: {integrity: sha512-9BAfEabaHLWGETW2ysyDJqTFe/N5FYl08DIkr16t3EEGi0deNwJcht6tFqR0W61v+ufXwUgzVGaV9OBjdVTefA==}
+  clockgrove@0.770.0:
+    resolution: {integrity: sha512-ibxYhfnGizPCdUBGUw/qEL+M8Pod+P5VSgepuiK2W/M0Y10KakRqh0hLY7yxkFf7VB4Zu2dgmjcdhm+xFjq4Wg==}
     engines: {node: '>=24.0.0'}
     hasBin: true
     peerDependencies:
@@ -1128,9 +1128,9 @@ packages:
 
 snapshots:
 
-  '@clockgrove/client@0.216.0': {}
+  '@clockgrove/client@0.218.0': {}
 
-  '@clockgrove/media-factory@0.263.0':
+  '@clockgrove/media-factory@0.285.0':
     optionalDependencies:
       '@img/sharp-darwin-arm64': 0.35.6
       '@img/sharp-darwin-x64': 0.35.6
@@ -1572,7 +1572,7 @@ snapshots:
 
   chalk@5.3.0: {}
 
-  clockgrove@0.748.0(wrangler@4.176.2(@types/node@18.19.130)):
+  clockgrove@0.770.0(wrangler@4.176.2(@types/node@18.19.130)):
     optionalDependencies:
       wrangler: 4.176.2(@types/node@18.19.130)
 
