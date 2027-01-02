@@ -72,6 +72,7 @@ async function ownFiles() {
   check([...voices].join() === "google/gemini-3.8-flash-tts Charon", `the voices are ${[...voices]}`);
 }
 
+const capital = (words) => words[0].toUpperCase() + words.slice(1);
 const keyWords = (key) => key.replaceAll(/[._:-]+/g, " ");
 const sentencesOf = (text) => [...new Intl.Segmenter("en", { granularity: "sentence" }).segment(text)].map(({ segment }) => segment.trim());
 
@@ -82,17 +83,21 @@ function saidOn({ outcome, look: place, items = [] }) {
   return [
     arrived && place.place.description,
     arrived && here.length && `Here: ${here.join(", ")}.`,
-    outcome?.text ?? outcome?.reason,
+    // An act with a sound of its own is heard, not told.
+    ownSound(outcome) ? undefined : (outcome?.text ?? outcome?.reason),
     // The written line ends with its cause and an id, which are for reading, not for hearing.
     ...items.map(({ text, speech, change }) => speech?.text ?? (change ? text?.split(" Why? ")[0] : text)),
   ].filter(Boolean);
 }
 
+/** The sound the look file gives this act on this thing. */
+const ownSound = (outcome) => outcome?.performed && look.radio.acts[outcome.performed.kind]?.[outcome.performed.target];
+
 /** The name of the sound of the turn's own act, when the look file gives it one. */
 function actSound({ outcome }) {
   const { performed } = outcome ?? {};
   if (performed?.kind === "move") return performed.target === "down" ? "Footsteps." : "Movement.";
-  const act = performed && look.radio.acts[performed.kind]?.[performed.target];
+  const act = ownSound(outcome);
   return act && `${keyWords(act)}.`;
 }
 
@@ -142,13 +147,12 @@ function descriptionOf({ look: here }, names) {
   const things = here.things.filter(({ id }) => !residents.has(id)).map((thing) => thing.name + state(thing));
   // In the dark the look names no place, only the ways the player has been (darkWays).
   const ways = here.exits.map(({ id, name }) => (name ? `${id} to ${name}` : id));
-  const lightWords = dark ? "in the dark" : here.lightWords;
   const carried = (here.inventory ?? []).map((id) => names.get(id));
   const list = (entries, none) => (entries.length ? entries.join(", ") : none);
   const known = new Map([...names, ...here.things.map(({ id, name }) => [id, name])]);
-  const facts = (here.visibleFacts ?? []).filter(({ fact }) => look.facts.includes(fact)).map(({ subject, words }) => ` ${known.get(subject)}: ${words}`);
+  const facts = (here.visibleFacts ?? []).filter(({ fact }) => look.facts.includes(fact)).map(({ subject, words }) => ` ${capital(known.get(subject))}: ${words}`);
   return (
-    `You are in ${here.place.name}, ${lightWords}. Ways out: ${list(ways, "none you can see")}. ` +
+    `You are in ${here.place.name}${dark ? ", in the dark" : `. ${capital(here.lightWords)}`}. Ways out: ${list(ways, "none you can see")}. ` +
     `Here: ${list(things, "nothing you can see")}. You carry: ${list(carried, "nothing")}. With you: ${list(people, "no one")}.${facts.join("")}`
   );
 }

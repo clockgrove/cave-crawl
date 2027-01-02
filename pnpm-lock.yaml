@@ -173,14 +173,14 @@ importers:
         specifier: 0.207.0
         version: 0.207.0
       '@clockgrove/media-factory':
-        specifier: 0.229.0
-        version: 0.229.0
+        specifier: 0.232.0
+        version: 0.232.0
       '@modelcontextprotocol/client':
         specifier: 2.6.0
         version: 2.6.0
       clockgrove:
-        specifier: 0.714.0
-        version: 0.714.0(wrangler@4.176.0(@types/node@18.19.130))
+        specifier: 0.717.0
+        version: 0.717.0(wrangler@4.176.0(@types/node@18.19.130))
       mpg123-decoder:
         specifier: 1.0.3
         version: 1.0.3
@@ -201,8 +201,8 @@ packages:
     engines: {node: '>=24.0.0'}
     hasBin: true
 
-  '@clockgrove/media-factory@0.229.0':
-    resolution: {integrity: sha512-vD0AnvFnJFDg4dVIx4AQ6MSr2wmZ9sjpX4eu5a9M4u+bARKi/OD1aTZtDjJmkpeoEa82pee+iF3KPl2qfLjGvg==}
+  '@clockgrove/media-factory@0.232.0':
+    resolution: {integrity: sha512-2kg+RmSJW6q+oevYunyTWtmW2CUc4Kkn30tuwxZGbvYbXz3qzWU/h3LWC5VfdKvp+uw0qFXYovXcmnDd7EKL5Q==}
     engines: {node: '>=24.0.0'}
     hasBin: true
     bundledDependencies:
@@ -830,8 +830,8 @@ packages:
     resolution: {integrity: sha512-dLitG79d+GV1Nb/VYcCDFivJeK1hiukt9QjRNVOsUtTy1rR1YJsmpGGTZ3qJos+uw7WmWF4wUwBd9jxjocFC2w==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
-  clockgrove@0.714.0:
-    resolution: {integrity: sha512-Vnue+VafhXrPJrJKVc9sWp0+uU6/kFCl3btdlKN1/VejhY15ytCuycjFJSHvhjt5nVeUyiY+6UABG++/dH97GQ==}
+  clockgrove@0.717.0:
+    resolution: {integrity: sha512-FalO4IOWCjuQ2QBtTR5DNkIzvNns/JUWmaXCUb7YRXB/CAgffsUgMmgLYazpM8HWkwIzpVUL6VM4r4Czk6V7mA==}
     engines: {node: '>=24.0.0'}
     hasBin: true
     peerDependencies:
@@ -1130,7 +1130,7 @@ snapshots:
 
   '@clockgrove/client@0.207.0': {}
 
-  '@clockgrove/media-factory@0.229.0':
+  '@clockgrove/media-factory@0.232.0':
     optionalDependencies:
       '@img/sharp-darwin-arm64': 0.35.6
       '@img/sharp-darwin-x64': 0.35.6
@@ -1572,7 +1572,7 @@ snapshots:
 
   chalk@5.3.0: {}
 
-  clockgrove@0.714.0(wrangler@4.176.0(@types/node@18.19.130)):
+  clockgrove@0.717.0(wrangler@4.176.0(@types/node@18.19.130)):
     optionalDependencies:
       wrangler: 4.176.0(@types/node@18.19.130)
 
