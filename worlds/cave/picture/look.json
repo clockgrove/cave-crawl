@@ -2,27 +2,46 @@
   "kind": "card",
   "style": "A bold hand-cut block print. Heavy carved black shapes with visible gouge marks, crisp edges, slightly misregistered layers of only three inks on rough cream paper: soot black, cold slate blue and lantern orange. Strong silhouettes, high contrast, large simple areas that read at phone size.",
   "font": "fonts/IMFellDWPica-Regular.ttf",
-  "captionColours": { "ground": "#f0e5cd", "ink": "#17130f" },
-  "size": [1024, 1024],
-  "tile": [1024, 1024],
-  "token": [300, 300],
-  "sign": [1024, 2048],
+  "captionColours": {
+    "ground": "#f0e5cd",
+    "ink": "#17130f"
+  },
+  "size": [
+    1024,
+    1024
+  ],
+  "tile": [
+    1024,
+    1024
+  ],
+  "token": [
+    300,
+    300
+  ],
+  "sign": [
+    1024,
+    2048
+  ],
   "places": {
     "Drover's Hut": {
       "short": "Drover's Hut",
-      "sign": "scene.hut"
+      "sign": "scene.hut",
+      "brief": "You stand inside a one-room hut, at eye level, facing its far wall. The walls are stacked fieldstone under a low roof of turf. On the left is the closed plank door, with a bare wooden peg beside it. In the middle is a deep window of four panes, with a broad slate sill along its lower edge. On the right is a cold, empty hearth. Through the window: moor grass close by, then a jagged rim of rock. It is morning. The only light is pale morning light from the window. The sky in the panes is bare cream paper, never orange, and the rim of rock is slate blue. The light falls in one slanting cream patch on the swept floor, crossed by the shadow of the window's frame. Everything the light does not reach is slate blue and black. Orange is only for lettering, and for the flame of a lantern listed as lit. The way north is the door: put its sign on the door, its arrow pointing left at the door. Someone listed here sits on the low stool by the hearth. A thing on the sill rests on the sill and stays small enough to hold in one hand. Nothing hangs on the peg. No fire, no candle, no other furniture, no other person."
     },
     "The Rim": {
       "short": "The Rim",
-      "sign": "scene.rim"
+      "sign": "scene.rim",
+      "brief": "You stand outdoors on a hillside, at eye level, a few steps from a lip of grey rock. The rock splits in the middle into one narrow crack that drops into black shadow, with boulders wedged in it like rough steps going down. Heather and long grass bend in the wind on both sides. Far off to the left stands one small stone hut with a turf roof, and low hills lie behind it. It is morning under a wide, pale sky: bare cream paper with a few thin slate blue clouds, no sun and no orange in the sky. The light is even and comes from above: cream on the tops of the rocks, slate blue on their sides, black down in the crack. Orange is only for lettering. The way down is the crack: put its sign beside the crack, its arrow pointing into it. The way south is the hut: put its sign near the hut, its arrow pointing left toward it. No person, no animal, no path, no lamp."
     },
     "The Gullet": {
       "short": "The Gullet",
-      "sign": "scene.gullet"
+      "sign": "scene.gullet",
+      "brief": "You stand inside a crack in the rock and look down the passage, with your back to the way out. A tight throat of wet stone slants steeply down. The two walls lean in and pinch to a narrow black gap in the middle. Wet slabs step down toward that gap with a thread of water between them, and water runs down the walls. It is pitch dark but for the lantern in your hand, which is outside the picture and never seen. Its orange light lies on the nearest slabs and the lowest rock, with cream glints where they are wet, in a pool that is brightest at the bottom of the picture. Higher up the rock is only dark slate blue with a few cuts, and the top third and the gap are solid black. There is rock overhead: no sky, no opening, no daylight, no pale gap. The way down is the black gap: put its sign beside the gap, its arrow pointing down into it. The way up is behind you: put its sign at the left edge, its arrow pointing up. No lamp, candle, torch, flame, bracket, ladder or person."
     },
     "The Shingle": {
       "short": "The Shingle",
-      "sign": "scene.shingle"
+      "sign": "scene.shingle",
+      "brief": "You stand on the floor of a low cave chamber, at eye level. The floor is loose, flat shingle from wall to wall, each pebble much like the next. The roof sags close overhead, beaded with a few drops of water. On the left a slope of fallen rubble climbs out of the picture. It is pitch dark but for the lantern in your hand, which is outside the picture and never seen. Its orange light lies on the nearest shingle, in a pool that is brightest at the bottom of the picture. Farther back the shingle is dark slate blue, and the back wall, the far corners and most of the roof are solid black. There is rock on every side: no sky, no opening, no daylight. No single stone stands out from the others. The way up is the rubble slope: put its sign on the slope, its arrow pointing up along it. No lamp, candle, torch, flame, standing water, bones or person."
     },
     "Darkness": {
       "short": "Darkness",
@@ -30,17 +49,36 @@
     }
   },
   "slots": {
-    "you": [0, 0],
+    "you": [
+      0,
+      0
+    ],
     "things": [
-      [0, 150],
-      [-300, 330],
-      [-60, 330]
+      [
+        0,
+        150
+      ],
+      [
+        -300,
+        330
+      ],
+      [
+        -60,
+        330
+      ]
     ],
     "people": [],
     "carried": []
   },
-  "spots": { "cave.windowsill": [0, 150] },
-  "facts": ["burning"],
+  "spots": {
+    "cave.windowsill": [
+      0,
+      150
+    ]
+  },
+  "facts": [
+    "burning"
+  ],
   "pieces": {
     "new": "pieces/blank.png",
     "person.inhabitant": "pieces/person-inhabitant.png",
@@ -114,7 +152,10 @@
       "You hear a low, steady hum": "low-steady-hum"
     },
     "acts": {
-      "drop": { "cave.lantern": null, "visitor-object-3": null },
+      "drop": {
+        "cave.lantern": null,
+        "visitor-object-3": null
+      },
       "pickup": {
         "cave.lantern": "lantern-taken",
         "visitor-object-3": "stone-taken"

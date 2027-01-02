@@ -1,0 +1,21 @@
+{
+  "scene": {
+    "place": "The Gullet",
+    "light": "illuminated",
+    "lightWords": "by lantern light",
+    "ways": [
+      "down",
+      "up"
+    ],
+    "things": [],
+    "people": []
+  },
+  "recipe": 8,
+  "pictureLookDigest": "7e2d14725ba35339d69d4fc4e3a717ea3d0840fa37212eb7b6fa26534282b562",
+  "painter": "openai/gpt-image-2.6-sunburst",
+  "reader": "google/gemini-3-flash",
+  "spentMicrousd": 98154,
+  "sha256": "ad0a6e9c36816a172197d65eb4f22572eb6e9453999656143d1cbe516356f439",
+  "type": "image/jpeg",
+  "alt": "Made by AI. You are in The Gullet, by lantern light. Ways out: down, up. Here: nothing. With you: no one."
+}
