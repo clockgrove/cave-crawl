@@ -62,7 +62,7 @@ async function withStandIn(ready, prompts) {
     assert(replies.length > count, `no new reply prompt for "${words}"`);
     const { user } = replies.at(-1);
     assert(user.includes(JSON.stringify(words)));
-    assert(user.includes("If you remember none, say so."));
+    assert(user.includes("If none come to mind, say you're unsure."));
     const context = JSON.parse(user.split("\n").find((line) => line.includes('"untrusted":[')));
     const heard = context.untrusted
       .filter((item) => item.source === "episode" && item.text.startsWith("I heard a sound"))
@@ -104,6 +104,8 @@ async function withStandIn(ready, prompts) {
   // A returning player holds only the token: nothing else is kept from the first one.
   const back = new Player(ready, "A stand-in model, on returning");
   back.token = player.token;
+  // Recall can miss a real change. In that case Corrie must leave it open.
+  await askAboutHum(back, "Did you notice anything while I was gone?", []);
   await ask(back, "Do you remember me?");
   const after = told();
   log(`  told on returning:\n${after.scene.map((line) => `    ${line}`).join("\n")}`);
