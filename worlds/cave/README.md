@@ -24,11 +24,11 @@ The stone hums only in darkness. The hum is silent whenever its room is lit, and
 
 ## The drover
 
-**Corrie Tarrow**, an old drover, sits by the hearth in the Hut and never leaves it. Talk to them there. They know a little of the hum from before you came, and why it matters. After that they know only what they saw from the hut: you coming in and taking the lantern. Ask what happened below and they say they don't know.
+**Corrie Tarrow**, an old drover, sits by the hearth in the Hut and never leaves it. Talk to them there. They know a little of the hum from before you came, and why it matters. Ask what happened last night and they tell you why they couldn't sleep. From their stool they see you come in and take the lantern. They can hear the hum from the north break off and start up again while you're below. Ask “What did you hear while I was gone?” and they can tell you which changes they heard, if any. They can't see what you did below or tell you what caused the changes.
 
 They remember what you said for as long as the world lasts, so talk to them before you put the stone on the sill: that wins, and ends the world. You can win without speaking to them.
 
-What they know is written in `behavior.json` (`stances`), a line for each subject, and they say those lines word for word when you ask about one. Any other answer uses the world's model budget. With models off or the budget spent, they give one written answer instead (`unavailable` in `visitors.json`). Keep the solution (where the stone lies, how to find it, that it is quiet in light) out of all of these.
+Corrie's written answers live in `behavior.json` (`stances`). The subject for last night matches questions about that night and lost sleep. Its spoken line also mentions the hum. Answers from memory use the world's model budget. With models off or the budget spent, they give one written answer instead (`unavailable` in `visitors.json`). Keep the solution (where the stone lies, how to find it, that it is quiet in light) out of all of these.
 
 ## The candle and your body
 
@@ -176,7 +176,7 @@ Version 1 was a private game. Version 2 plays as a private world on Clockgrove's
 | After the win, commands are refused `world-over`, not `won`. | The ending stops the whole world. |
 | In the saved win, steps 8 to 11 no longer name the humming stone among what is carried. | A living look lists what you carry by id. The answer to listening names the stone, and the replay does not read names from there. |
 | Corrie says what they know in the written lines, with models off too, and the answer says they have always known it. | On the living path a resident's knowledge is a set of lines the author wrote. |
-| Corrie no longer hears the hum stop and start, or sees you by number. | The engine tells its residents of people and things, not of standing sounds. |
+| Corrie remembers hearing the hum stop and start, and sees you arrive without a number. | The engine records sounds heard from the hut and identifies the visitor speaking. |
 | A body thirsts and weakens, but never dies. | The living path's own rules for a body, with this pack's numbers. |
 
 Version 2.1.0 adds pictures and sound: `visitors.json` allows them to every player, and lists the sill first. The words, the 12 commands and the points are the same.
