@@ -83,8 +83,8 @@ function saidOn({ outcome, look: place, items = [] }) {
   return [
     arrived && place.place.description,
     arrived && here.length && `Here: ${here.join(", ")}.`,
-    // An act with a sound of its own is heard, not told.
-    ownSound(outcome) ? undefined : (outcome?.text ?? outcome?.reason),
+    // A player reads what they did with a thing. Where a walk ended is told.
+    outcome?.performed && outcome.performed.kind !== "move" ? undefined : (outcome?.text ?? outcome?.reason),
     // The written line ends with its cause and an id, which are for reading, not for hearing.
     ...items.map(({ text, speech, change }) => speech?.text ?? (change ? text?.split(" Why? ")[0] : text)),
   ].filter(Boolean);
@@ -122,7 +122,7 @@ function soundsOn(turn) {
 
 /** The transcript says every word of the turn and names every sound of it, and nothing else. */
 function transcriptMatches(transcript, turn, where) {
-  let rest = ` ${transcript.replaceAll(/\b(?:Narrator|Corrie Tarrow|Guest [0-9a-f]+): /g, "")} `;
+  let rest = ` ${transcript.replaceAll(/(?<!said to )\b(?:Narrator|Corrie Tarrow|Guest [0-9a-f]+): /g, "")} `;
   const strike = (words) => {
     if (!rest.includes(words)) return false;
     rest = rest.replace(words, " ");
@@ -567,7 +567,7 @@ async function requests(ready, mode) {
   } else {
     check(notice(art).includes("Painting unavailable."), notice(art));
     check(!has(play, "audio") && notice(play).includes("Radio play unavailable."), notice(play));
-    if (mode === "spent") check(/budget|allowance/i.test(notice(play)), notice(play));
+    if (mode === "spent") check(notice(play).includes("There are none left for now."), notice(play));
   }
   log(`PASS: guest picture, clip, painting and radio requests (${mode})`);
 }
