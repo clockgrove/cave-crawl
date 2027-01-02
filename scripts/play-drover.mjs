@@ -117,7 +117,7 @@ async function withStandIn(ready, prompts) {
     "I heard a sound stop: You hear a low, steady hum from the north The hum breaks off, as if the rock were holding its breath.",
   ];
   for (const words of [
-    "Did the hum change?",
+    "Did you hear the hum change?",
     question,
     "Did you hear anything while I was away?",
     "What did you hear while I was below?",
