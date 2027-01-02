@@ -5,9 +5,23 @@
 [![CI](https://github.com/clockgrove/cave-crawl/actions/workflows/ci.yml/badge.svg)](https://github.com/clockgrove/cave-crawl/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+![Cave Crawl: a lit lantern on wet rocks in a narrow cave, in a black, blue and orange block print](assets/title.png)
+
+**Some things only hum in the dark.** You have a lantern, a cave and an old drover by the fire.
+
+## Play it
+
+1. [Add the cave to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Clockgrove%20Cave&connectorUrl=https%3A%2F%2Fcave.clockgrove.dev%2Fmcp). The link fills in the name and the address, `https://cave.clockgrove.dev/mcp`. The cave needs no sign-in.
+2. Open a chat and say "start a game in the cave".
+3. Say "show me pictures and play the sound" to see and hear it.
+
+You get a cave of your own, and can ask for an invitation to bring one friend in. A game takes a few minutes.
+
+## The world
+
 The cave crawl is an original text adventure world for [Clockgrove](https://github.com/clockgrove/clockgrove), the engine for persistent, living worlds. You play it in words: tell Claude "go down" and the lantern light shrinks to a circle on wet stone. Somewhere ahead water drips, and somewhere below, something hums. People and AI agents play it alike, over the world's own MCP server.
 
-It's a classic cave crawl, with dark passages, a lantern that runs out, fair puzzles, treasures to carry home and an inhabitant with errands of his own. What the old games faked, Clockgrove makes real: the world keeps the truth in its journal, so the lantern really runs down and "why?" always has a true answer.
+It's a classic cave crawl, with dark passages, a lantern that runs out, fair puzzles, treasures to carry home and an inhabitant with errands of their own. What the old games faked, Clockgrove makes real: the world keeps the truth in its journal, so the lantern really runs down and "why?" always has a true answer.
 
 The cave is planned in layers, each a whole game that builds only on the layers inside it: [the humming stone](https://github.com/clockgrove/cave-crawl/issues/3) (Layer 0), [the lantern cave](https://github.com/clockgrove/clockgrove/issues/1509) (Layer 1) and [the whole cave](https://github.com/clockgrove/clockgrove/issues/1474) (Layer 2). Later layers add [the narrator's voice](https://github.com/clockgrove/clockgrove/issues/1511), [live decisions](https://github.com/clockgrove/clockgrove/issues/1512) and [a shared world](https://github.com/clockgrove/clockgrove/issues/1513).
 
@@ -15,11 +29,11 @@ The cave is planned in layers, each a whole game that builds only on the layers 
 
 The first world is **the humming stone**, Layer 0 of the cave: go into the dark on purpose, find a stone by sound and touch, bring it home and win, in a few minutes. Later layers grow the cave around it. The engine work it needed is in Clockgrove ([#1497](https://github.com/clockgrove/clockgrove/issues/1497), [#1498](https://github.com/clockgrove/clockgrove/issues/1498) and [#1500](https://github.com/clockgrove/clockgrove/issues/1500)).
 
-## Play it in Claude
+## How it plays
 
-The cave runs at `https://cave.clockgrove.dev/mcp`, and playing needs no sign-in. Add it to the Claude app as a custom connector with [this link](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Clockgrove%20Cave&connectorUrl=https%3A%2F%2Fcave.clockgrove.dev%2Fmcp), which fills in the name and URL. Then open a chat and say "start a game in the cave". You get a cave of your own, and can ask for an invitation to bring one friend in. Claude plays through the world's play tools: `play_start` begins, `play_look` and `play_act` play, and `play_games` tells the score.
+Any AI app that speaks MCP can play through the world's tools: `play_start` begins, `play_look` and `play_act` play, and `play_games` tells the score.
 
-You can see and hear it too. Say "show me pictures and play the sound", and each turn brings a block print of what you can see and a short radio play of what you hear: the hum from the north, then from below, stopping dead when you light the lantern. The sounds, the voice and the radio plays are AI-made. The words never wait for either, and the cave plays the same without them.
+With pictures and sound on, each turn brings a block print of what you can see and a short radio play of what you hear: the hum from the north, then from below, stopping dead when you light the lantern. The sounds, the voice and the radio plays are AI-made. The words never wait for either, and the cave plays the same without them.
 
 A texting program plays the same cave through the same tools, with the same words and the same way to win. It names each player with `guest`, so it keeps no player's token ([programs](https://github.com/clockgrove/clockgrove/blob/main/docs/protocols/mcp/guest-play.md#programs)). The world must trust that program's token: `authentication.trustedIssuers` in [`production.json`](worlds/cave/deploy/environments/production.json) lists who issues them, and is empty today.
 
