@@ -62,7 +62,7 @@ async function withStandIn(ready, prompts) {
     assert(replies.length > count, `no new reply prompt for "${words}"`);
     const { user } = replies.at(-1);
     assert(user.includes(JSON.stringify(words)));
-    assert(user.includes("If none come to mind, say you're unsure."));
+    assert(user.includes("you never make up a change in it."));
     const context = JSON.parse(user.split("\n").find((line) => line.includes('"untrusted":[')));
     const heard = context.untrusted
       .filter((item) => item.source === "episode" && item.text.startsWith("I heard a sound"))
