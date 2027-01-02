@@ -39,6 +39,7 @@
     "people": [],
     "carried": []
   },
+  "spots": { "cave.windowsill": [0, 150] },
   "facts": ["burning"],
   "pieces": {
     "new": "pieces/blank.png",

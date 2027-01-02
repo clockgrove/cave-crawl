@@ -56,7 +56,17 @@ export class Player {
 
   async call(tool, args = {}) {
     const asks = tool === "play_look" || tool === "play_act" ? this.asks : {};
-    return callTool(await this.connect(), tool, { token: this.token, ...asks, ...args });
+    const answer = await callTool(await this.connect(), tool, { token: this.token, ...asks, ...args });
+    return answer.clip?.startsWith("turn-") && !args.clip ? this.whole(answer) : answer;
+  }
+
+  // Words come at once, and a slow drawing or place clip follows under `clip`. Its last block says so.
+  async whole(answer) {
+    const media = answer.media.slice(0, -1);
+    const late = await this.clip(answer);
+    delete answer.clip;
+    answer.media = media.some(({ type }) => type === "audio") ? [...late, ...media] : [...media, ...late];
+    return answer;
   }
 
   // The turn's radio play, once the world has made it: its content blocks, as a chat app collects them.

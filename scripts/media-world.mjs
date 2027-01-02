@@ -17,7 +17,7 @@ export function mediaWorld(dir, mode) {
   writeFileSync(calls, "");
   writeFileSync(join(factory, "clockgrove-media.mjs"), `
     process.env.STAND_IN_CALLS = ${JSON.stringify(calls)};
-    if (${mode === "down"}) throw new Error("Factory unavailable");
+    if (${mode === "down"} && !process.argv.includes("validate-assets")) throw new Error("Factory unavailable");
     if (process.env.AI_GATEWAY_API_KEY) await import("${new URL("./stand-in-voice.mjs", import.meta.url)}");
     await import("${new URL("clockgrove-media.mjs", published)}");
   `);

@@ -102,7 +102,7 @@ globalThis.fetch = async (input, init) => {
     const pieces = painted ? [
       { kind: "place", words: "Drover's Hut" },
       { kind: "way", words: "north" },
-      { kind: "thing", words: "lantern", sample: sample.lantern },
+      { kind: "thing", words: "lantern", lit: false, sample: sample.lantern },
       { kind: "thing", words: "sill", sample: sample.sill },
       { kind: "person", words: "Corrie Tarrow" },
     ] : [
