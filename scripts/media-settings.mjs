@@ -12,7 +12,7 @@ const factory = production.mediaFactory;
 const look = read("picture/look.json");
 const set = read("sounds/set.json");
 const files = {};
-for (const file of Object.values(look.pieces)) files[file] = readFileSync(join(packDir, "picture", file), "base64");
+for (const file of [look.font, ...Object.values(look.pieces)]) files[file] = readFileSync(join(packDir, "picture", file), "base64");
 
 // Every job carries all the files. Send full-length recordings at the mixer's
 // 24 kHz rate, retaining both channels of the beds and the original WAVs in Git LFS.

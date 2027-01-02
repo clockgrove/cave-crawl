@@ -8,3 +8,10 @@ path = "**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Kirk Marple"
 SPDX-License-Identifier = "MIT"
+
+# IM Fell DW Pica, unmodified, for the words on the cave's pictures.
+[[annotations]]
+path = "worlds/cave/picture/fonts/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2010 Igino Marini, with Reserved Font Name IM FELL DW Pica"
+SPDX-License-Identifier = "OFL-1.1"

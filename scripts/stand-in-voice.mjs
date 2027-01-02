@@ -61,6 +61,20 @@ function hearBack({ prompt }) {
   };
 }
 
+const piece = (name) => fileURLToPath(new URL(`../worlds/cave/picture/pieces/${name}.png`, import.meta.url));
+
+/** The number under each thing's art in the sample key, which the factory orders by pixels. */
+async function samplesOf(...names) {
+  const art = await Promise.all(
+    names.map(async (name) => ({
+      name,
+      pixels: await sharp(piece(name)).resize(96, 96, { fit: "contain", background: "transparent" }).ensureAlpha().raw().toBuffer(),
+    })),
+  );
+  art.sort((a, b) => Buffer.compare(a.pixels, b.pixels));
+  return Object.fromEntries(art.map(({ name }, i) => [name, i + 1]));
+}
+
 const localFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
@@ -71,8 +85,7 @@ globalThis.fetch = async (input, init) => {
   if (url.pathname.endsWith("/image-model")) {
     painted = true;
     appendFileSync(process.env.STAND_IN_CALLS, JSON.stringify({ painting: body.prompt }) + "\n");
-    const hut = new URL("../worlds/cave/picture/pieces/scene-hut.png", import.meta.url);
-    const bytes = await sharp(fileURLToPath(hut))
+    const bytes = await sharp(piece("scene-hut"))
       .extract({ left: 0, top: 1024, width: 1024, height: 1024 })
       .withXmp('<x:xmpmeta xmlns:x="adobe:ns:meta/">trainedAlgorithmicMedia</x:xmpmeta>')
       .png()
@@ -83,21 +96,25 @@ globalThis.fetch = async (input, init) => {
       providerMetadata: { gateway: { cost: "0.01", generationId: "stand-in" } },
     });
   }
-  if (url.pathname.endsWith("/language-model") && JSON.stringify(body.prompt).includes("Read this picture")) {
+  if (url.pathname.endsWith("/language-model") && JSON.stringify(body.prompt).includes("Read the picture.")) {
     // The reader sees the engine qualification board first and then the opening hut.
+    const sample = await samplesOf("lantern", "sill");
     const pieces = painted ? [
       { kind: "place", words: "Drover's Hut" },
       { kind: "way", words: "north" },
-      { kind: "thing", words: "lantern" },
-      { kind: "thing", words: "sill" },
+      { kind: "thing", words: "lantern", sample: sample.lantern },
+      { kind: "thing", words: "sill", sample: sample.sill },
       { kind: "person", words: "Corrie Tarrow" },
     ] : [
       { kind: "place", words: "Long cave" },
       { kind: "way", words: "Bat hall" },
-      { kind: "thing", words: "Coin", number: 2 },
-      { kind: "thing", words: "Rope" },
-      { kind: "thing", words: "Chest" },
-      { kind: "thing", words: "Key", holder: "Chest" },
+      { kind: "thing", words: "Coin", number: 2, sample: 0 },
+      { kind: "thing", words: "Rope", sample: 0 },
+      { kind: "thing", words: "Chest", sample: 0 },
+      { kind: "thing", words: "Key", holder: "Chest", sample: 0 },
+      // Two shapes painted under each other's names.
+      { kind: "thing", words: "Circle", sample: 2 },
+      { kind: "thing", words: "Square", sample: 1 },
     ];
     appendFileSync(process.env.STAND_IN_CALLS, '{"read":true}\n');
     return Response.json({
