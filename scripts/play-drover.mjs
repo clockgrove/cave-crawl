@@ -118,6 +118,8 @@ async function withStandIn(ready, prompts) {
     "I heard a sound start again: You hear a low, steady hum from the north The low hum starts up again.",
     "I heard a sound stop: You hear a low, steady hum from the north The hum breaks off, as if the rock were holding its breath.",
   ];
+  // With the stand-in, offline recall matches “hear” to “hearing” by word.
+  // A deployed world finds memories for other wordings by meaning.
   for (const words of [
     "Did you hear the hum change?",
     question,
