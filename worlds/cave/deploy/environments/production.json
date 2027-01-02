@@ -198,7 +198,8 @@
         "thing:cave.lantern": "pieces/lantern.png",
         "thing:cave.windowsill": "pieces/sill.png",
         "thing:visitor-object-3": "pieces/stone.png",
-        "thing:visitor-group-2": "pieces/pebbles.png"
+        "thing:visitor-group-2": "pieces/pebbles.png",
+        "thing:visitor-object-2": "pieces/pebbles.png"
       },
       "sounds": {
         "light.daylight": "daylight.wav",
