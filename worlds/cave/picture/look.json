@@ -1,6 +1,8 @@
 {
   "kind": "card",
   "style": "A bold hand-cut block print. Heavy carved black shapes with visible gouge marks, crisp edges, slightly misregistered layers of only three inks on rough cream paper: soot black, cold slate blue and lantern orange. Strong silhouettes, high contrast, large simple areas that read at phone size.",
+  "font": "fonts/IMFellDWPica-Regular.ttf",
+  "captionColours": { "ground": "#f0e5cd", "ink": "#17130f" },
   "size": [1024, 1024],
   "tile": [1024, 1024],
   "token": [300, 300],
